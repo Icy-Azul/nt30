@@ -1256,6 +1256,12 @@ mark.hm{color:inherit;border-radius:3px;padding:.06em 0;-webkit-box-decoration-b
 .rpbtn{border:0;background:var(--rchip);color:var(--rink);width:40px;height:40px;border-radius:50%;display:grid;place-items:center;cursor:pointer;font:800 12px var(--f-sans)}.rpbtn svg{width:16px;height:16px}
 
 /* listen player */
+.rlrow{display:flex;gap:10px;align-items:stretch}.rlrow>.btn:first-child,.rlrow>.rstart{flex:1;width:auto;min-width:0;margin:0}
+.btn.lsq{flex:0 0 25%;width:auto;min-height:54px;margin:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:6px 0;font-size:13px;line-height:1.1;color:var(--blue);border-color:var(--blue)}
+.btn.lsq svg{width:24px;height:24px}.btn.lsq.lsq2{min-height:0}
+.rlrow .rstart .ri,.rlrow .rstart em{display:none}.rlrow .rstart{padding-left:18px}.btn.lsq.lsq2{flex-basis:24%}
+[data-skin=refined] .btn.lsq{font-size:15px;color:var(--blue);border-color:var(--blue)}
+[data-skin=star] .btn.lsq{color:#ffd77a;border-color:rgba(255,215,122,.6)}
 .btn.lsnb{display:flex;align-items:center;justify-content:center;gap:8px;width:auto;min-width:56%;margin:12px auto 0;font-size:15px;padding:9px 24px;min-height:0}.btn.lsnb svg{width:19px;height:19px}
 .lp{position:fixed;inset:0;z-index:20;background:var(--bg);color:var(--ink);overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 .lp[hidden]{display:none}
@@ -1876,7 +1882,7 @@ html[data-skin=refined] body{background:#e2cc9b url(art/journey4.webp) center to
  <section id="vhelp" class="view" hidden>
   <div class="phead"><h2>Help</h2><p>How everything works</p></div>
   <section class="card"><details open><summary>Your daily reading</summary><ol class="steps" style="margin-top:6px">
-   <li><span>On Home, tap <span class="k">Start today's reading</span>. The chapters open right in the app.</span></li>
+   <li><span>On Home, tap <span class="k">Read today's reading</span>. The chapters open right in the app.</span></li>
    <li><span>At the end, tap <span class="k">Mark complete</span>. That checks off the day.</span></li>
    <li><span>Rather listen? Tap <span class="k">Listen</span> on Home or on any day in the Daily tab. It plays the day's chapters like an audiobook, keeps going with your phone locked, and remembers where you stopped. When it ends, tap <span class="k">Mark complete</span>.</span></li>
    <li><span>Prefer Gospel Library? Tap <span class="k">Day details</span>, then <span class="k">Open in Gospel Library</span>. When you're done, come back and tap <span class="k">I read it!</span></span></li>
@@ -2610,11 +2616,11 @@ function renderDash(){
  const tdone=df>=0&&df<30&&done(ci),next=firstUnread();
  let today;
  if(n>=30)today=`<div class="lbl">${ICON.star} Challenge complete</div><h3>You read the whole ${st.p==="ess"?"Essentials path":"New Testament"}!</h3><p class="hl">Merry Christmas. See your recap and the thoughts you wrote.</p><button class="btn" id="dgo">See my recap</button>`;
- else if(df<0)today=`<div class="lbl">Starts ${df===-1?"tomorrow":"Tuesday, Dec 1"}<span class="pill">${-df} ${df===-1?"day":"days"} to go</span></div><h3>Day 1 · ${esc(DAYS[0].t)}</h3><p class="hl">${esc(hlFor(0))}</p>${todayMeta(0)}<button class="btn ghost" id="dgo">Preview Day 1</button><button class="btn ghost lsnb" id="dlisten"><svg viewBox="0 0 24 24"><path d="M4 14v-2a8 8 0 0116 0v2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><rect x="3" y="13" width="5" height="7" rx="2" fill="currentColor"/><rect x="16" y="13" width="5" height="7" rx="2" fill="currentColor"/></svg> Listen to Day 1</button>`;
- else if(df>=30)today=`<div class="lbl">The 30 days are over</div><h3>${30-n} ${30-n===1?"reading":"readings"} left</h3><p class="hl">Keep going at your own pace. Next up: Day ${next+1}, ${esc(DAYS[next].t)}.</p><button class="btn" id="dgo">Open Day ${next+1}</button>`;
+ else if(df<0)today=`<div class="lbl">Starts ${df===-1?"tomorrow":"Tuesday, Dec 1"}<span class="pill">${-df} ${df===-1?"day":"days"} to go</span></div><h3>Day 1 · ${esc(DAYS[0].t)}</h3><p class="hl">${esc(hlFor(0))}</p>${todayMeta(0)}<div class="rlrow"><button class="btn" id="dgo">Read Day 1</button><button class="btn ghost lsq" id="dlisten" aria-label="Listen to the reading"><svg viewBox="0 0 24 24"><path d="M4 14v-2a8 8 0 0116 0v2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><rect x="3" y="13" width="5" height="7" rx="2" fill="currentColor"/><rect x="16" y="13" width="5" height="7" rx="2" fill="currentColor"/></svg><span>Listen</span></button></div>`;
+ else if(df>=30)today=`<div class="lbl">The 30 days are over</div><h3>${30-n} ${30-n===1?"reading":"readings"} left</h3><p class="hl">Keep going at your own pace. Next up: Day ${next+1}, ${esc(DAYS[next].t)}.</p><div class="rlrow"><button class="btn" id="dgo">Read Day ${next+1}</button><button class="btn ghost lsq" id="dlisten" aria-label="Listen to the reading"><svg viewBox="0 0 24 24"><path d="M4 14v-2a8 8 0 0116 0v2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><rect x="3" y="13" width="5" height="7" rx="2" fill="currentColor"/><rect x="16" y="13" width="5" height="7" rx="2" fill="currentColor"/></svg><span>Listen</span></button></div>`;
  else if(tdone)today=`<div class="lbl">Today · Day ${ci+1}<span class="pill done">Done</span></div><h3>${esc(DAYS[ci].t)}</h3><div class="donebadge">${ICON.check} You read today!</div>
   <div class="acts">${ms.length?`<button class="mini go" id="dcu">Catch up (${ms.length})</button>`:""}${next>ci&&next<30?`<button class="mini go" id="dahead">Read ahead: Day ${next+1}</button>`:""}<button class="mini go" id="dthought">${ICON.pen} Write a thought</button></div>`;
- else today=`<div class="lbl">Today · Day ${ci+1} of 30${ms.length?`<span class="pill miss">${ms.length} to catch up</span>`:""}</div><h3>${esc(DAYS[ci].t)}</h3><p class="hl">${esc(hlFor(ci))}</p>${todayMeta(ci)}<button class="btn" id="dgo">${dayReadCount(ci)>0||resumeFor(ci)?"Continue today's reading":"Start today's reading"}</button><button class="btn ghost lsnb" id="dlisten"><svg viewBox="0 0 24 24"><path d="M4 14v-2a8 8 0 0116 0v2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><rect x="3" y="13" width="5" height="7" rx="2" fill="currentColor"/><rect x="16" y="13" width="5" height="7" rx="2" fill="currentColor"/></svg> Listen</button><button class="glink" id="dgl">Day details · Open in Gospel Library</button>`;
+ else today=`<div class="lbl">Today · Day ${ci+1} of 30${ms.length?`<span class="pill miss">${ms.length} to catch up</span>`:""}</div><h3>${esc(DAYS[ci].t)}</h3><p class="hl">${esc(hlFor(ci))}</p>${todayMeta(ci)}<div class="rlrow"><button class="btn" id="dgo">${dayReadCount(ci)>0||resumeFor(ci)?"Continue reading":"Read today's reading"}</button><button class="btn ghost lsq" id="dlisten" aria-label="Listen to the reading"><svg viewBox="0 0 24 24"><path d="M4 14v-2a8 8 0 0116 0v2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><rect x="3" y="13" width="5" height="7" rx="2" fill="currentColor"/><rect x="16" y="13" width="5" height="7" rx="2" fill="currentColor"/></svg><span>Listen</span></button></div><button class="glink" id="dgl">Day details · Open in Gospel Library</button>`;
  const dots=Array.from({length:30},(_,i)=>`<i class="${done(i)?"g":""}${i===ci&&df>=0&&df<30?" t":""}" style="animation-delay:${200+i*22}ms"></i>`).join("");
  const me=`<div class="card dc me"><div class="lbl">My progress · ${pathName(st.p)}</div><div class="mrow"><div class="ring">${ringSvg(n/30)}<b>${n}<small>of 30</small></b></div>
   <div class="facts"><div class="fct">${FLAME}${sk} day streak</div><div class="fct">${STAR}${n} ${n===1?"day":"days"} read</div><div class="fct" style="color:var(--mute)">${ms.length?`${ms.length} to catch up`:df>=0?"Right on track":"Ready for Dec 1"}</div></div></div><div class="dots30">${dots}</div></div>`;
@@ -2640,7 +2646,7 @@ function renderDash(){
   <div class="acts" style="margin-top:10px">${canP?`<button class="mini go" id="dnon">Turn on reminders</button>`:`<button class="mini go" id="dnhow">Show me how</button>`}<button class="mini" id="dnno">Not now</button></div><p class="nmsg" id="dnm"></p></div>`:"";
  D.innerHTML=`<div class="card dc today">${today}</div>${contCard("home")}${ncard}${me}${votdCard()}${fam}${feed}${tiles}`;
  const on=(id,f)=>{const e=$(id);if(e)e.onclick=f};
- on("dgo",()=>{if(n>=30){setView("recap");return}const di=df<0?0:df>=30?next:ci;openReader({mode:"day",i:di,resume:resumeFor(di)})});on("dgl",()=>openSheet(ci));on("dlisten",()=>{if(typeof listenDay!=="function")return;const di=df<0?0:ci;if(!essAudAsk(()=>listenDay(di)))listenDay(di)});on("homecont",resumePos);on("dvotd",()=>{const r=R9.votd[votdIdx()],p=refParts(r);openReader({mode:"ch",s:p.s,c:p.c,v:r})});
+ on("dgo",()=>{if(n>=30){setView("recap");return}const di=df<0?0:df>=30?next:ci;openReader({mode:"day",i:di,resume:resumeFor(di)})});on("dgl",()=>openSheet(ci));on("dlisten",()=>{if(typeof listenDay!=="function")return;const di=df<0?0:df>=30?next:ci;listenDay(di)});on("homecont",resumePos);on("dvotd",()=>{const r=R9.votd[votdIdx()],p=refParts(r);openReader({mode:"ch",s:p.s,c:p.c,v:r})});
  on("dnon",async()=>{const m=await enablePush().catch(()=>"Couldn't turn on reminders right now.");if(m)$("dnm").textContent=m;else{renderDash();say("Reminders are on! I'll nudge you if you haven't read yet.")}});
  on("dnhow",()=>setView("help"));on("dnno",()=>{st.ntNo=true;save();renderDash()});
  on("dcu",()=>setView("path"));on("dahead",()=>openSheet(next));on("dthought",()=>openThought(ci));on("dfam",()=>setView("fam"));on("dfeed",()=>setView("feed"));on("dsign",()=>openAccount());
@@ -2839,7 +2845,7 @@ document.documentElement.classList.toggle("duo",duoOn());
 ["gesturestart","gesturechange"].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
 document.addEventListener("touchmove",e=>{if(e.touches&&e.touches.length>1)e.preventDefault()},{passive:false});
 /* ---------- stay up to date ---------- */
-const BUILD="1795893930";
+const BUILD="1795903631";
 async function checkUpdate(){if(location.protocol!=="https:"||BUILD.startsWith("__"))return;try{const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});if(!r.ok)return;const v=(await r.json()).v;
  if(v&&v!==BUILD){let tried="";try{tried=sessionStorage.getItem("nt30-upd")||""}catch(e){}if(tried===v)return;try{sessionStorage.setItem("nt30-upd",v)}catch(e){}save();setTimeout(()=>location.reload(),400)}}catch(e){}}
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")checkUpdate()});setTimeout(checkUpdate,1500);
@@ -3032,7 +3038,7 @@ function startOnboarding(only){
    const pre=diffDays()<0;
    B.innerHTML=`<h1 id="onbT">How it works</h1><p class="lead">${pre?"Everyone starts together on Tuesday, December 1.":"The challenge runs December 1 to 30."} Nothing is locked, so read ahead or catch up anytime.</p>
     <div class="walk">
-     <div class="wk"><span class="ic">1</span><div><b>Open today's reading</b><span>On Home, tap "Start today's reading." The chapters open right in the app.</span></div></div>
+     <div class="wk"><span class="ic">1</span><div><b>Open today's reading</b><span>On Home, tap "Read today's reading." The chapters open right in the app.</span></div></div>
      <div class="wk"><span class="ic">2</span><div><b>Read or listen</b><span>Tap Listen to hear it like an audiobook, or read and tap Aa to change the text.</span></div></div>
      <div class="wk"><span class="ic">3</span><div><b>Tap "Mark complete"</b><span>It's at the end. It checks off the day and grows your streak.</span></div></div>
      <div class="wk"><span class="ic">4</span><div><b>Highlight what stands out</b><span>Tap any verse to highlight, copy, or share it.</span></div></div>
@@ -3856,9 +3862,8 @@ Object.assign(window,{goPage,layoutPages,PG,openReader,closeReader,RDR,stopListe
 function resumeFor(i){const p=st.pos;return p&&p.m==="day"&&p.i===i&&p.p===st.p?p.r:null}
 function todayMeta(i){const n=dayCh(i).length,r=dayReadCount(i),m=r?dayMins(i,true):dayMins(i);return `<div class="tmeta"><span>${I9.clock}${r?`About ${minsTxt(m)} left`:`About ${minsTxt(m)}`}</span><span>${I9.lib}${r?`${r} of ${n} chapters read`:`${n} ${n===1?"chapter":"chapters"}`}</span></div>`}
 function daySheetRead(i,dn){const d=DAYS[i],n=dayCh(i).length,r=dayReadCount(i),res=resumeFor(i);
- const lbl=dn?"Read it again":res||r?"Continue reading":"Start reading";
- return `<button class="rstart" id="shR"><span class="ri">${ICON.book}</span><span class="rt"><small>${dn?"Done":"Today's reading"} · about ${minsTxt(r&&!dn?dayMins(i,true):dayMins(i))}${r&&!dn?" left":""}</small><b>${lbl}</b><em>${n} ${n===1?"chapter":"chapters"}, right here in the app</em></span><span class="ra">${I9.next}</span></button>
- <button class="btn ghost lsnb" id="shL"><svg viewBox="0 0 24 24"><path d="M4 14v-2a8 8 0 0116 0v2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><rect x="3" y="13" width="5" height="7" rx="2" fill="currentColor"/><rect x="16" y="13" width="5" height="7" rx="2" fill="currentColor"/></svg> Listen</button>
+ const lbl=dn?"Read it again":res||r?"Continue reading":"Read this day";
+ return `<div class="rlrow"><button class="rstart" id="shR"><span class="ri">${ICON.book}</span><span class="rt"><small>${dn?"Done":"Today's reading"} · about ${minsTxt(r&&!dn?dayMins(i,true):dayMins(i))}${r&&!dn?" left":""}</small><b>${lbl}</b><em>${n} ${n===1?"chapter":"chapters"} in the app</em></span><span class="ra">${I9.next}</span></button><button class="btn ghost lsq lsq2" id="shL" aria-label="Listen to the reading"><svg viewBox="0 0 24 24"><path d="M4 14v-2a8 8 0 0116 0v2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><rect x="3" y="13" width="5" height="7" rx="2" fill="currentColor"/><rect x="16" y="13" width="5" height="7" rx="2" fill="currentColor"/></svg><span>Listen</span></button></div>
  <div class="chips9">${dayCh(i).map(([s,c])=>`<span class="${st.rd[chKey(s,c)]?"on":""}">${esc(chName(s,c))}</span>`).join("")}</div>
  <details class="gl9"><summary>Open in Gospel Library instead</summary><div class="readbtns">${d.l.map((c,k)=>`<a class="rbtn" href="${c[1]}" target="_blank" rel="noopener"><span class="ri">${ICON.book}</span><span class="rt"><b>${esc(d.l.length>1?c[0]:d.t)}</b><em>Opens Gospel Library</em></span><span class="ra">${ARR}</span></a>`).join("")}</div></details>`}
 function wireDaySheet(i){const b=$("shR");if(b)b.onclick=()=>{closeSheet();setTimeout(()=>openReader({mode:"day",i,resume:resumeFor(i)}),200)};const lb=$("shL");if(lb)lb.onclick=()=>{closeSheet();lpStart(i)};
