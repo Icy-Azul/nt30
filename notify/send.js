@@ -60,6 +60,47 @@ function localParts(tz, d = new Date()) {
     if (await send(s, { title: "New Testament in 30 Days", body: parts.join(" "), tag: "family", url: "./#feed" })) sentFam++;
   }
 
+  // 1b) likes and comments on your posts, bundled per person
+  let sentSoc = 0;
+  try {
+    const subBy = new Map(subs.map(s => [s.id, s]));
+    const what = e => e.type === "hl" ? "highlight" : e.type === "thought" ? "thought" : e.type === "finish" ? "finish" : "finished reading";
+    const tsMs = t => t && t.toMillis ? t.toMillis() : 0;
+    const out = new Map(); // uid -> { likes: Map(postId -> {e, names}), comments: [] }
+    const box = u => { if (!out.has(u)) out.set(u, { likes: new Map(), comments: [] }); return out.get(u); };
+    const sinceMs = since.getTime(), nowMs = now.getTime();
+    const liked = (await db.collection("feed").where("lh", ">", TS.fromDate(since)).get()).docs.map(d => ({ id: d.id, ...d.data() }));
+    for (const e of liked) {
+      const hn = e.hn || {};
+      const names = Object.entries(hn).filter(([u, v]) => u !== e.uid && (e.hearts || []).includes(u) && tsMs(v && v.t) > sinceMs && tsMs(v && v.t) <= nowMs).map(([, v]) => first(v.n));
+      if (names.length) box(e.uid).likes.set(e.id, { e, names });
+    }
+    const talked = (await db.collection("feed").where("lc", ">", TS.fromDate(since)).get()).docs.map(d => ({ id: d.id, ref: d.ref, ...d.data() }));
+    for (const e of talked) {
+      const all = (await e.ref.collection("comments").orderBy("at", "asc").get()).docs.map(d => d.data());
+      const fresh = all.filter(c => tsMs(c.at) > sinceMs && tsMs(c.at) <= nowMs);
+      for (const c of fresh) {
+        const who = c.au ? "The author" : first(c.name);
+        const earlier = all.filter(x => tsMs(x.at) < tsMs(c.at)).map(x => x.uid);
+        const to = new Set([e.uid, ...earlier]); to.delete(c.uid);
+        for (const u of to) {
+          const owner = u === e.uid, postBy = e.anon ? "an anonymous post" : `${first(e.name)}'s ${what(e)}`;
+          box(u).comments.push(`${who} ${owner ? `commented on your ${what(e)}` : `also commented on ${postBy}`}: "${String(c.text || "").slice(0, 80)}${String(c.text || "").length > 80 ? "…" : ""}"`);
+        }
+      }
+    }
+    for (const [u, b] of out) {
+      const s = subBy.get(u); if (!s || s.social === false) continue;
+      const lines = [];
+      for (const { e, names } of b.likes.values()) lines.push(`${list([...new Set(names)])} liked your ${what(e)}.`);
+      lines.push(...b.comments);
+      if (!lines.length) continue;
+      const body = lines.length > 3 ? `${lines.slice(0, 3).join(" ")} +${lines.length - 3} more` : lines.join(" ");
+      if (await send(s, { title: b.comments.length ? "New comments" : "New likes", body, tag: "social", url: "./#feed" })) sentSoc++;
+    }
+  } catch (e) { console.log("social notifications skipped:", e.message); }
+  console.log(`social pushes ${sentSoc}`);
+
   // 2) daily reminders at each person's chosen local time
   let sentRem = 0;
   for (const s of subs) {

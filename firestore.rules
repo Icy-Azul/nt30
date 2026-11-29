@@ -1,0 +1,84 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function isAdmin() { return signedIn() && request.auth.token.email == 'shantzhansen@nt30.family'; }
+
+    match /members/{uid} {
+      allow read: if signedIn() && (request.auth.uid == uid || resource.data.share == true || isAdmin());
+      allow create, update: if signedIn() && request.auth.uid == uid
+        && request.resource.data.name is string && request.resource.data.name.size() <= 40
+        && request.resource.data.d is list && request.resource.data.d.size() <= 30
+        && (request.resource.data.get('pin', null) == null
+          || (request.resource.data.pin is map && request.resource.data.pin.get('q', '') is string && request.resource.data.pin.get('q', '').size() <= 400));
+      allow delete: if signedIn() && request.auth.uid == uid;
+      match /private/{doc} {
+        allow read, write: if signedIn() && request.auth.uid == uid;
+      }
+    }
+
+    match /feed/{id} {
+      allow read: if signedIn();
+      allow create: if signedIn() && request.resource.data.uid == request.auth.uid
+        && request.resource.data.type in ['done', 'thought', 'finish', 'hl']
+        && (!('q' in request.resource.data) || (request.resource.data.q is string && request.resource.data.q.size() <= 1500))
+        && (!('ref' in request.resource.data) || (request.resource.data.ref is string && request.resource.data.ref.size() <= 40))
+        && (!('label' in request.resource.data) || (request.resource.data.label is string && request.resource.data.label.size() <= 80))
+        && (!('refs' in request.resource.data) || (request.resource.data.refs is list && request.resource.data.refs.size() <= 60))
+        && (!('c' in request.resource.data) || request.resource.data.c in ['y', 'g', 'b', 'p'])
+        && request.resource.data.name is string && request.resource.data.name.size() <= 40
+        && request.resource.data.hearts is list && request.resource.data.hearts.size() == 0
+        && (!('text' in request.resource.data) || (request.resource.data.text is string && request.resource.data.text.size() <= 1000));
+      allow update: if signedIn() && (
+        (resource.data.uid == request.auth.uid
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['text', 'edited', 'name', 'anon'])
+          && request.resource.data.name is string && request.resource.data.name.size() <= 40
+          && (!('text' in request.resource.data) || (request.resource.data.text is string && request.resource.data.text.size() <= 1000)))
+        || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['hearts', 'hn', 'lh'])
+          && request.resource.data.hearts is list
+          && request.resource.data.get('hn', {}).diff(resource.data.get('hn', {})).affectedKeys().hasOnly([request.auth.uid]))
+        || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['cc', 'lc'])
+          && request.resource.data.cc is int
+          && (request.resource.data.cc == resource.data.get('cc', 0) + 1 || request.resource.data.cc == resource.data.get('cc', 0) - 1)));
+      allow delete: if signedIn() && (resource.data.uid == request.auth.uid || isAdmin());
+
+      match /comments/{cid} {
+        function post() { return get(/databases/$(database)/documents/feed/$(id)).data; }
+        allow read: if signedIn();
+        allow create: if signedIn() && request.resource.data.uid == request.auth.uid
+          && request.resource.data.keys().hasOnly(['uid', 'name', 'text', 'at', 'au'])
+          && request.resource.data.text is string && request.resource.data.text.size() > 0 && request.resource.data.text.size() <= 500
+          && request.resource.data.name is string && request.resource.data.name.size() <= 40
+          && request.resource.data.au is bool
+          && (request.resource.data.au == false || post().uid == request.auth.uid)
+          && request.resource.data.at == request.time;
+        allow update: if signedIn() && resource.data.uid == request.auth.uid
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['text', 'edited'])
+          && request.resource.data.text is string && request.resource.data.text.size() > 0 && request.resource.data.text.size() <= 500;
+        allow delete: if signedIn() && (resource.data.uid == request.auth.uid || isAdmin() || post().uid == request.auth.uid);
+      }
+    }
+
+    match /chl/{id} {
+      allow read: if signedIn();
+      allow create: if signedIn() && request.resource.data.keys().hasOnly([request.auth.uid, '_t'])
+        && (!(request.auth.uid in request.resource.data) || (request.resource.data[request.auth.uid] is map && request.resource.data[request.auth.uid].size() <= 200));
+      allow update: if signedIn() && request.resource.data.diff(resource.data).affectedKeys().hasOnly([request.auth.uid, '_t'])
+        && (!(request.auth.uid in request.resource.data) || (request.resource.data[request.auth.uid] is map && request.resource.data[request.auth.uid].size() <= 200));
+    }
+
+    match /push/{uid} {
+      allow read: if signedIn() && (request.auth.uid == uid || isAdmin());
+      allow write: if signedIn() && request.auth.uid == uid;
+    }
+
+    match /meta/public {
+      allow read: if true;
+    }
+
+    match /meta/admin {
+      allow read: if signedIn();
+      allow write: if isAdmin() && request.resource.data.uid == request.auth.uid;
+    }
+  }
+}
