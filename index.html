@@ -1132,7 +1132,7 @@ body{padding-bottom:calc(92px + env(safe-area-inset-bottom))!important}
 .pwrap{position:relative;display:block}
 .pwrap input{padding-right:70px}
 .peek{position:absolute;right:8px;top:50%;transform:translateY(-50%);border:0;background:var(--blue2);color:var(--blue);font:800 13px Nunito,sans-serif;border-radius:10px;padding:6px 10px;cursor:pointer}
-.ohelp{display:block;margin-top:4px;color:var(--mute);font-weight:700;font-size:12.5px}
+.ohelp{display:block;margin-top:4px;color:var(--mute);font-weight:700;font-size:12.5px}.oerr{display:block;margin-top:5px;color:var(--coral,#c0392b);font-weight:700;font-size:13px}.oerr:empty{display:none}.ofield.bad input{border-color:var(--coral,#c0392b)!important;box-shadow:0 0 0 2px rgba(192,57,43,.18)}
 .acct .who small b{font-weight:900}
 
 .vb{display:inline-block;width:16px;height:16px;vertical-align:-2px;margin-left:4px;flex:none}
@@ -2925,27 +2925,29 @@ function renderAcct(){
  else a.innerHTML=`<div class="acct"><div class="who">Not signed in<small>Sign in to save progress online and join the challenge with everyone</small></div><button class="mini" id="ain">Sign in</button></div>`,$("ain").onclick=()=>{closeSheet();openAccount()};
 }
 function alert0(m){const a=$("acctcard");if(a){const p=document.createElement("p");p.className="note";p.style.color="var(--coral)";p.textContent=m;a.appendChild(p)}}
-const unameOk=u=>/^[a-z0-9][a-z0-9._-]{2,23}$/.test(u);
+const isEmailU=u=>/^[a-z0-9._%+-]+@[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,}$/.test(u)&&u.length<=64;
+const unameErr=u=>{if(!u)return "Pick a username, or use your email.";if(u.includes("@"))return isEmailU(u)?"":"That email doesn't look quite right. Check for typos.";if(u.length<3)return "Usernames need at least 3 characters.";if(u.length>24)return "Usernames can be up to 24 characters. You can also use your email.";if(!/^[a-z0-9]/.test(u))return "Start your username with a letter or number.";if(/[^a-z0-9._-]/.test(u))return "Usernames can use letters, numbers, and . _ or -";return ""};
+const unameOk=u=>!unameErr(u);
 const normU=u=>String(u||"").trim().toLowerCase().replace(/\s+/g,".");
 async function doAccount(mode,f){
  const c=cloud();if(!c)throw new Error("offline");
  const u=normU(f.user),pw=String(f.pw||"");
  if(mode==="new"){
   const name=String(f.name||"").trim().replace(/\s+/g," ");if(name.length<2)throw new Error("Please enter your name.");
-  if(!unameOk(u))throw new Error("Usernames are 3 to 24 letters or numbers. You can use . _ or -");
+  if(!unameOk(u)){const e=new Error(unameErr(u));e.field="user";throw e}
   if(pw.length<6)throw new Error("Your password needs at least 6 characters.");
   if(pw!==f.pw2)throw new Error("Those passwords don't match.");
   await c.signUp(u,pw,name);st.n=name;$("nm").value=name;save();
  }else{
-  if(!u)throw new Error("Enter your username.");if(!pw)throw new Error("Enter your password.");
+  if(!u)throw new Error("Enter your username or email.");if(!pw)throw new Error("Enter your password.");
   await c.signIn(u,pw);
  }
 }
 function acctForm(mode,host,onDone){
  const isNew=mode==="new";
- host.innerHTML=`<h1 id="onbT">${isNew?"Create your account":"Welcome back"}</h1><p class="lead">${isNew?"Your account keeps your progress safe and lets you sign in on any phone.":"Sign in with your username and password."}</p>
+ host.innerHTML=`<h1 id="onbT">${isNew?"Create your account":"Welcome back"}</h1><p class="lead">${isNew?"Your account keeps your progress safe and lets you sign in on any phone.":"Sign in with your username (or email) and password."}</p>
   ${isNew?`<label class="ofield"><span>Your name</span><input id="oname" autocomplete="name" placeholder="First and last name" value="${esc(st.n||"")}"><small class="ohelp">This is what everyone sees.</small></label>`:""}
-  <label class="ofield"><span>Username</span><input id="ouser" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="${isNew?"Pick a username":"Your username"}"></label>
+  <label class="ofield" id="ouf"><span>Username or email</span><input id="ouser" autocomplete="username" inputmode="email" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="${isNew?"Pick a username, or use your email":"Your username or email"}"><small class="oerr" id="ouerr" aria-live="polite"></small></label>
   <label class="ofield"><span>Password</span><span class="pwrap"><input id="opw" type="password" autocomplete="${isNew?"new-password":"current-password"}" placeholder="${isNew?"At least 6 characters":"Your password"}"><button type="button" class="peek" id="opeek">Show</button></span></label>
   ${isNew?`<label class="ofield"><span>Type your password again</span><input id="opw2" type="password" autocomplete="new-password" placeholder="Same password"></label>
   <div class="ohint">Save your username and password in your phone's password manager or Notes. You'll need them if you switch phones.</div>`:""}
@@ -2953,13 +2955,15 @@ function acctForm(mode,host,onDone){
   <button class="btn" id="ogo">${isNew?"Create account":"Sign in"}</button>
   <button class="olink" id="oswap">${isNew?"I already have an account":"I'm new, create an account"}</button>
   ${isNew?"":`<button class="olink" id="oforgot" style="display:block;margin:10px auto 0">Forgot your password?</button><div class="ohint" id="ofnote" hidden style="margin-top:10px">I'm sorry you're having a hard time logging in. Please let me know if you continue to have issues and I'll be happy to help!<br><b>Shantz</b></div>`}`;
- $("ouser").addEventListener("input",e=>{const v=e.target.value.toLowerCase().replace(/\s+/g,".");if(v!==e.target.value)e.target.value=v});
+ let uTouched=false;const uCheck=()=>{if(!isNew)return true;const m=unameErr(normU($("ouser").value));$("ouerr").textContent=uTouched?m:"";$("ouf").classList.toggle("bad",uTouched&&!!m);return !m};
+ $("ouser").addEventListener("input",e=>{const v=e.target.value.toLowerCase().replace(/\s+/g,".");if(v!==e.target.value)e.target.value=v;if(uTouched)uCheck()});
+ $("ouser").addEventListener("blur",()=>{if($("ouser").value){uTouched=true;uCheck()}});
  $("opeek").onclick=()=>{const p=$("opw"),q=$("opw2"),sh=p.type==="password";p.type=sh?"text":"password";if(q)q.type=p.type;$("opeek").textContent=sh?"Hide":"Show"};
  $("oswap").onclick=()=>acctForm(isNew?"in":"new",host,onDone);const fg=$("oforgot");if(fg)fg.onclick=()=>{$("ofnote").hidden=false;fg.style.display="none"};
  const go=async()=>{const b=$("ogo");b.disabled=true;$("omsg").textContent="";
   try{await doAccount(mode,{name:isNew?$("oname").value:"",user:$("ouser").value,pw:$("opw").value,pw2:isNew?$("opw2").value:""});onDone()}
-  catch(e){const m=String(e&&e.code||e&&e.message||e);if(!isNew&&/invalid-credential|wrong-passw|user-not-found|too-many/.test(m)){const fn=$("ofnote"),fg=$("oforgot");if(fn)fn.hidden=false;if(fg)fg.style.display="none"}
-   $("omsg").textContent=m.includes("email-already-in-use")?"That username is taken. Try another one.":m.includes("invalid-credential")||m.includes("wrong-password")||m.includes("user-not-found")||m.includes("invalid-email")?"That username and password don't match.":m.includes("weak-password")?"Pick a longer password (at least 6 characters).":m.includes("too-many-requests")?"Too many tries. Wait a minute and try again.":m==="offline"||m.includes("network")?"Can't connect right now. Check your internet and try again.":(e&&e.message)||"Something went wrong. Try again."}
+  catch(e){const m=String(e&&e.code||e&&e.message||e);if(e&&e.field==="user"){uTouched=true;uCheck();$("ouser").focus();try{$("ouf").scrollIntoView({block:"center",behavior:"smooth"})}catch(x){}b.disabled=false;return}if(!isNew&&/invalid-credential|wrong-passw|user-not-found|too-many/.test(m)){const fn=$("ofnote"),fg=$("oforgot");if(fn)fn.hidden=false;if(fg)fg.style.display="none"}
+   $("omsg").textContent=m.includes("email-already-in-use")?"That username or email already has an account. If it's yours, tap \"I already have an account\" below.":m.includes("invalid-credential")||m.includes("wrong-password")||m.includes("user-not-found")||m.includes("invalid-email")?"That username (or email) and password don't match.":m.includes("weak-password")?"Pick a longer password (at least 6 characters).":m.includes("too-many-requests")?"Too many tries. Wait a minute and try again.":m==="offline"||m.includes("network")?"Can't connect right now. Check your internet and try again.":(e&&e.message)||"Something went wrong. Try again."}
   b.disabled=false};
  $("ogo").onclick=go;host.querySelectorAll("input").forEach(i=>i.addEventListener("keydown",e=>{if(e.key==="Enter")go()}));
 }
