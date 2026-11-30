@@ -1882,7 +1882,39 @@ html[data-skin=refined] body{background:#e2cc9b url(art/journey4.webp) center to
 .pinr b{display:block;font-weight:900;font-size:14.5px}.pinr span{display:block;color:var(--mute);font-weight:600;font-size:14px;margin-top:2px}
 [data-skin=star] .pinr{background:rgba(255,255,255,.05);border:0}
 #famlist .fm[data-prof]{cursor:pointer}
-.sx-sel input[type=date]{font:inherit;font-size:15px;color:var(--ink);background:var(--gray);border:0;border-radius:8px;padding:6px 8px;max-width:150px}.sx-reset{border:0;background:none;padding:0;color:var(--blue);font:inherit;font-weight:800;cursor:pointer;text-decoration:underline}</style></head><body>
+.sx-sel input[type=date]{font:inherit;font-size:15px;color:var(--ink);background:var(--gray);border:0;border-radius:8px;padding:6px 8px;max-width:150px}.sx-reset{border:0;background:none;padding:0;color:var(--blue);font:inherit;font-weight:800;cursor:pointer;text-decoration:underline}html.duofull{--cxr:max(env(safe-area-inset-right,0px),90px)}@media (orientation:portrait){html.duofull{--cxr:max(env(safe-area-inset-right,0px),116px)}}
+html.duofull .top{padding-right:calc(14px + var(--cxr))}
+html.duofull .rtop{padding-right:calc(10px + var(--cxr))}
+html.duofull .rdr.imm .rtop{padding-right:calc(10px + var(--cxr))}
+html.duofull .lprog{margin-right:var(--cxr)}
+html.duofull .xbtn{right:calc(12px + var(--cxr))}
+html.duofull .socx{right:calc(12px + var(--cxr))}
+html.duofull .onb-top{padding-right:var(--cxr)}
+
+/* ===== Duo: navigation rail on the right, under the system clock and battery ===== */
+html.rail{--rail:92px;--railtop:132px;--cxr:0px}
+@media (orientation:portrait){html.rail{--railtop:250px}}
+html.rail body{padding-right:var(--rail)}
+html.rail .bnav{left:auto!important;right:0!important;top:0!important;bottom:0!important;width:var(--rail);display:flex!important;flex-direction:column;justify-content:center;align-items:stretch;gap:14px;padding:var(--railtop) 8px calc(14px + env(safe-area-inset-bottom))!important;border-top:0!important;border-left:1px solid var(--line);box-shadow:none}
+[data-skin=star] html.rail .bnav,html.rail[data-skin=star] .bnav{border-left:1px solid rgba(255,255,255,.08)}
+html.rail .bnav button{flex:0 0 auto;max-width:none;min-height:62px;padding:8px 2px!important;font-size:11.5px;border-radius:16px;gap:4px}
+html.rail .bnav .ctr{padding:6px 0!important;justify-content:center;align-items:center}
+html.rail .bnav .ctr .cb{width:54px;height:54px;margin-top:0}
+html.rail .bnav .ctr .cb svg{width:26px!important;height:26px!important}
+html.rail .bnav button .dot{top:8px;right:calc(50% - 20px)}
+html.rail .sheet{right:var(--rail)}
+html.rail .rdr:not(.imm){right:var(--rail)}
+html.duofull .onb-top{padding-right:96px}
+.rtools{display:none}
+html.rail .rdr:not([hidden]):not(.imm) ~ .rtools{display:flex;position:fixed;top:0;right:0;bottom:0;width:var(--rail);z-index:9;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:var(--railtop) 6px calc(14px + env(safe-area-inset-bottom));background:var(--rbar,#fff);border-left:1px solid var(--rline,#e5e5ea);font-family:var(--f-sans,system-ui)}
+.rtools .rib{width:100%;height:auto;min-height:60px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border-radius:16px;font:700 11px/1.1 var(--f-sans,system-ui);color:var(--rink,#1c1c1e)}
+.rtools .rib:active{background:var(--rchip,#f2f2f5)}
+.rtools .rib::after{content:attr(data-l);color:var(--rmute,#8a8a8e);font-weight:700}
+.rtools .rib svg{width:22px;height:22px}
+.rtools .rib.raa{display:grid;grid-template-columns:auto auto;justify-content:center;align-content:center;row-gap:3px}.rtools .rib.raa::after{grid-column:1/-1;justify-self:center}.rtools .rib.raa span{font-size:19px}
+.rtools .rib.rbm[aria-pressed=true]::after{color:#d9675e}
+html.rail[data-skin=basic] .bnav,html.rail[data-skin=playful] .bnav,html.rail[data-skin=shuffle] .bnav{background:var(--bg,#f2f8fe)!important}html.rail .rtools{box-shadow:none}
+</style></head><body>
 <div class="wrap">
  <header class="top">
   <div class="stat fl" id="stk" title="Day streak"><svg viewBox="0 0 24 24"><path d="M12 2c1 4 6 6 6 12a6 6 0 01-12 0c0-3 1.5-5 3-6.5 0 2 1 3 2 3.5C10 8 11 5 12 2z" fill="#ff9600"/><path d="M12 12c1 2 3 3 3 5.5a3 3 0 01-6 0c0-1.5.8-2.6 1.6-3.3.2 1 .7 1.5 1.2 1.8-.2-1.4 0-2.7.2-4z" fill="#ffd34d"/></svg><b id="streak">0</b></div>
@@ -2852,7 +2884,7 @@ function renderPrefs(){
    :`<button class="sx-r" id="ton" type="button"${canPush||!isIOS()?"":" disabled"}><span class="sx-l">Turn on notifications</span><i class="sx-ch" aria-hidden="true"></i></button>`,
    st.nt.on?"":canPush||!isIOS()?"Get a daily reminder and see when others read.":"Add this app to your Home Screen and open it from there to turn on notifications.")}
   <p class="sx-f" id="tmsg"></p>
-  ${g("Appearance",row("sxthemer","Theme",th)+tgl("tsnd",st.snd,"Sound effects","Little chimes when you finish")+tgl("tduo",duoOn(),"iPhone Duo layout","Two columns on the unfolded screen. This phone only.").replace("<b>iPhone Duo layout</b>",'<b>iPhone Duo layout<span class="expb">Beta</span></b>'))}
+  ${g("Appearance",row("sxthemer","Theme",th)+tgl("tsnd",st.snd,"Sound effects","Little chimes when you finish")+tgl("tduo",duoOn(),"iPhone Duo layout","Two columns on the unfolded screen. This phone only.").replace("<b>iPhone Duo layout</b>",'<b>iPhone Duo layout<span class="expb">Beta</span></b>')+(duoOn()?`<label class="tg sx-sel"><div><b>Duo screen style</b><small>${duoStyle()==="auto"?(duoFullNow()?"Detected: full screen":"Detected: side bar"):"Match your iOS version"}</small></div><select id="tduostyle"><option value="auto"${duoStyle()==="auto"?" selected":""}>Automatic</option><option value="full"${duoStyle()==="full"?" selected":""}>Full screen (iOS 27.3)</option><option value="classic"${duoStyle()==="classic"?" selected":""}>Side bar (iOS 27.2 and earlier)</option></select></label>`:""))}
   ${g("Help",row("sxhome","Add to Home Screen")+row("sxtour","Welcome tour")+row("sxbk","Back up & restore"))}
   ${g("",row("sxreset","Start over",null,"sx-red"))}`;
  const on=(id,f)=>{const e=$(id);if(e)e.onclick=f};
@@ -2860,7 +2892,7 @@ function renderPrefs(){
  on("sxplanr",()=>sxGo("plan"));on("sxthemer",()=>sxGo("theme"));on("sxhome",()=>sxGo("home"));on("sxbk",()=>sxGo("backup"));on("sxreset",()=>sxGo("reset"));
  on("sxtour",()=>$("tour").click());on("sxtext",()=>{closeSheet();setTimeout(openRS,320)});
  const sw=(id,f)=>{const e=$(id);if(e)e.onclick=()=>{const v=e.getAttribute("aria-checked")!=="true";e.setAttribute("aria-checked",v);f(v)}};
- sw("tduo",v=>{setDuo(v)});
+ sw("tduo",v=>{setDuo(v);renderPrefs()});{const ds=$("tduostyle");if(ds)ds.onchange=()=>{try{localStorage.setItem("nt30-duostyle",ds.value)}catch(e){}applyDuoStyle();renderPrefs()}}
  sw("tshare",v=>{st.share=v;save();const c2=cloud();if(!v&&c2&&c2.user()&&c2.hideDone)c2.hideDone().then(n=>{const t=$("tmsg");if(t)t.textContent=n?"Your progress is hidden, and your finished-reading posts were removed.":"Your progress is now hidden from others."}).catch(()=>{});else{const t=$("tmsg");if(t)t.textContent=v?"Others can see your progress again.":"Your progress is now hidden from others."}});
  sw("tanon",v=>{st.anon=v;save();const c2=cloud();if(c2&&c2.user())c2.setAnon(v).then(()=>{const t=$("tmsg");if(t)t.textContent=v?"Your posts now show as Anonymous.":"Your name is back on your posts."})});
  sw("tsnd",v=>{st.snd=v;save();if(v)sfx("tap")});sw("thlfeed",v=>{st.hlFeed=v;save()});
@@ -2897,8 +2929,12 @@ function playSig(root,done){
 
 /* ---------- experimental duo layout (this device only) ---------- */
 function duoOn(){try{return localStorage.getItem("nt30-duo")==="1"}catch(e){return false}}
-function setDuo(v){try{localStorage.setItem("nt30-duo",v?"1":"0")}catch(e){}document.documentElement.classList.toggle("duo",!!v);setTimeout(()=>{drawMaps();placeStar();if(view==="home")renderDash()},60)}
-document.documentElement.classList.toggle("duo",duoOn());
+function duoStyle(){try{const v=localStorage.getItem("nt30-duostyle");return v==="full"||v==="classic"?v:"auto"}catch(e){return "auto"}}
+function duoFullNow(){const v=duoStyle();if(v!=="auto")return v==="full";const land=innerWidth>innerHeight,sw=land?Math.max(screen.width,screen.height):Math.min(screen.width,screen.height);return innerWidth>=sw-12}
+function applyDuoStyle(){const H=document.documentElement;H.classList.toggle("duofull",H.classList.contains("duo")&&duoFullNow())}
+addEventListener("resize",applyDuoStyle);
+function setDuo(v){try{localStorage.setItem("nt30-duo",v?"1":"0")}catch(e){}document.documentElement.classList.toggle("duo",!!v);applyDuoStyle();setTimeout(()=>{drawMaps();placeStar();if(view==="home")renderDash()},60)}
+document.documentElement.classList.toggle("duo",duoOn());applyDuoStyle();
 /* ---------- no pinch zoom ---------- */
 ["gesturestart","gesturechange"].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
 document.addEventListener("touchmove",e=>{if(e.touches&&e.touches.length>1)e.preventDefault()},{passive:false});
@@ -3131,8 +3167,8 @@ setTimeout(()=>{if(!cloud()&&!st.owner){const o=$("onb");if(o&&!o.hidden&&!GATE)
 /* ---- keep the bottom menu on the real bottom edge (iPhone Duo unfold can leave a stale layout height) ---- */
 {const nav=document.querySelector(".bnav");let raf=0;
  const realH=()=>{const vv=window.visualViewport;return Math.max(vv?vv.height+vv.offsetTop:0,document.documentElement.clientHeight||0,window.innerHeight||0)};
- const pin=()=>{raf=0;if(!nav)return;if(!document.documentElement.classList.contains("duo")){if(nav.style.top){nav.style.removeProperty("top");nav.style.removeProperty("bottom")}return}const H=realH(),r=nav.getBoundingClientRect(),gap=H-r.bottom;
-  if(Math.abs(gap)>3&&H>=(window.innerHeight||0)-2){nav.style.setProperty("top",Math.round(H-r.height)+"px","important");nav.style.setProperty("bottom","auto","important")}
+ const pin=()=>{raf=0;if(!nav)return;if(!document.documentElement.classList.contains("duo")||document.documentElement.classList.contains("rail")){if(nav.style.top){nav.style.removeProperty("top");nav.style.removeProperty("bottom")}return}const H=realH(),r=nav.getBoundingClientRect(),gap=H-r.bottom;
+  if(Math.abs(gap)>3&&H>=(window.innerHeight||0)-2&&H>=Math.min(400,(screen.height||800)*.5)&&(window.scrollY||0)>=0&&Date.now()-(window.__lastScroll||0)>400){nav.style.setProperty("top",Math.round(H-r.height)+"px","important");nav.style.setProperty("bottom","auto","important")}
   else if(nav.style.top&&Math.abs(gap)<=3){/* already flush */}
   if(nav.style.top&&Math.abs(realH()-(window.innerHeight||0))<=2&&Math.abs((window.innerHeight||0)-nav.getBoundingClientRect().bottom)>3){nav.style.removeProperty("top");nav.style.removeProperty("bottom")}};
  const kick=()=>{if(!raf)raf=requestAnimationFrame(pin)};
@@ -3140,7 +3176,20 @@ setTimeout(()=>{if(!cloud()&&!st.owner){const o=$("onb");if(o&&!o.hidden&&!GATE)
  window.addEventListener("resize",burst);window.addEventListener("orientationchange",burst);
  if(window.visualViewport){visualViewport.addEventListener("resize",burst);}
  document.addEventListener("visibilitychange",()=>{if(!document.hidden)burst()});
- setInterval(kick,4000);burst()}
+ let scT=0;window.addEventListener("scroll",()=>{if(nav&&nav.style.top){nav.style.removeProperty("top");nav.style.removeProperty("bottom")}clearTimeout(scT);scT=setTimeout(kick,450)},{passive:true});
+ setInterval(()=>{if(Date.now()-(window.__lastScroll||0)>1500)kick()},4000);window.addEventListener("scroll",()=>{window.__lastScroll=Date.now()},{passive:true});burst()}
+/* ---- keep the reader and page pinned to the top while the reader is open ---- */
+{const fix=()=>{if(!document.documentElement.classList.contains("rdopen"))return;const a=document.activeElement;if(a&&/input|textarea/i.test(a.tagName))return;const vv=window.visualViewport;if((window.scrollY||0)>0||(vv&&vv.offsetTop>1&&vv.scale<=1.01))window.scrollTo(0,0)};
+ window.addEventListener("scroll",fix,{passive:true});if(window.visualViewport){visualViewport.addEventListener("scroll",fix);visualViewport.addEventListener("resize",()=>setTimeout(fix,60))}
+ document.addEventListener("visibilitychange",()=>{if(!document.hidden)[0,250,800].forEach(t=>setTimeout(fix,t))})}
+
+
+/* ---- Duo rail: menus move to a right-side column on the big screen ---- */
+{const H=document.documentElement,tools=document.createElement("div");tools.className="rtools";tools.setAttribute("aria-label","Reading tools");document.body.appendChild(tools);
+ const ids=[["rlisten","Listen"],["rfsb","Full screen"],["rbm","Save spot"],["raa","Text"]];
+ const place=on=>{const R=document.getElementById("reader");if(R&&(R.compareDocumentPosition(tools)&Node.DOCUMENT_POSITION_PRECEDING))document.body.appendChild(tools);const top=document.querySelector("#reader .rtop"),pr=top&&top.querySelector(".rprog");ids.forEach(([id,l])=>{const b=document.getElementById(id);if(!b)return;b.dataset.l=l;if(on){if(b.parentNode!==tools)tools.appendChild(b)}else if(top&&b.parentNode!==top)top.insertBefore(b,pr||null)})};
+ let was=null;const upd=()=>{const on=H.classList.contains("duofull")&&innerWidth>=600;place(on);if(on===was)return;was=on;H.classList.toggle("rail",on);try{const n=document.querySelector(".bnav");if(n){n.style.removeProperty("top");n.style.removeProperty("bottom")}}catch(e){}try{if(typeof relayoutKeep==="function"&&typeof RDR!=="undefined"&&!RDR.hidden)setTimeout(relayoutKeep,60)}catch(e){}};
+ new MutationObserver(upd).observe(H,{attributes:true,attributeFilter:["class"]});addEventListener("resize",upd);upd()}
 
 /* ---- one-time nudge when someone falls 3+ days behind ---- */
 function behindBy(){try{const df=diffDays();if(df<3||df>29)return 0;const done=new Set(st.d);let n=0;for(let i=0;i<df;i++)if(!done.has(i))n++;return n}catch(e){return 0}}
@@ -3296,7 +3345,7 @@ async function openReader(o){
  if(RD.mode==="day"){RD.list=dayCh(RD.i);RD.p=st.p}
  else RD.list=[[RD.s,RD.c]];
  const B=$("rbody");$("rcrumb").innerHTML=crumbHTML();B.innerHTML=`<div class="rload"><i></i><i></i><i></i></div>`;
- const wasHidden=RDR.hidden;RDR.hidden=false;document.documentElement.classList.add("rdopen");applyRS();clearTimeout(RDR._cov);RDR._cov=setTimeout(()=>{if(!RDR.hidden)document.documentElement.classList.add("rdcov")},380);
+ const wasHidden=RDR.hidden;if(wasHidden){RDR._sy=window.scrollY||0;if(RDR._sy)window.scrollTo(0,0)}RDR.hidden=false;document.documentElement.classList.add("rdopen");applyRS();clearTimeout(RDR._cov);RDR._cov=setTimeout(()=>{if(!RDR.hidden)document.documentElement.classList.add("rdcov")},380);
  if(wasHidden&&!reduceMo())RDR.animate([{opacity:0,transform:"translateY(28px)"},{opacity:1,transform:"none"}],{duration:340,easing:"cubic-bezier(.2,.9,.3,1)"});
  let texts;try{texts=await Promise.all(RD.list.map(([s])=>loadBook(s)))}catch(e){B.innerHTML=`<div class="rerr"><b>Couldn't load the scriptures.</b><p>Check your connection and try again. Once a book has loaded, it works offline.</p><button class="btn" id="rretry">Try again</button>${RD.mode==="day"?`<button class="link" id="rgl">Open in Gospel Library instead</button>`:""}</div>`;$("rretry").onclick=()=>openReader(o);const g=$("rgl");if(g)g.onclick=()=>{closeReader();openSheet(RD.i)};return}
  let h="";let lastB="";
@@ -3311,7 +3360,7 @@ async function openReader(o){
 }
 function closeReader(){if(RDR.hidden)return;clearTimeout(RDR._cov);document.documentElement.classList.remove("rdcov");if(!(AU.on&&AU.src==="lp"))stopListen();clearSel();savePos(true);setTimeout(lpMiniPaint,300);if(Object.keys(HLQ).length)setTimeout(flushHlFeed,400);
  const m=document.querySelector('meta[name=theme-color]');if(m&&m._old)m.content=m._old;
- const done_=()=>{RDR.hidden=true;document.documentElement.classList.remove("rdopen");$("rbody").innerHTML="";if(rObs)rObs.disconnect()};
+ const done_=()=>{RDR.hidden=true;document.documentElement.classList.remove("rdopen");if(RDR._sy){const y=RDR._sy;RDR._sy=0;requestAnimationFrame(()=>window.scrollTo(0,y))}$("rbody").innerHTML="";if(rObs)rObs.disconnect()};
  if(reduceMo())done_();else RDR.animate([{opacity:1,transform:"none"},{opacity:0,transform:"translateY(24px)"}],{duration:220,easing:"ease-in"}).onfinish=done_;
  if(view==="home")renderDash();if(view==="lib")renderLib();if(view==="path"){render()}
 }
