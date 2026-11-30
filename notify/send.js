@@ -54,7 +54,7 @@ function localParts(tz, d = new Date()) {
     const th = [...new Set(others.filter(e => e.type === "thought").map(e => first(e.name)))];
     const parts = [];
     if (fin.length) parts.push(`${list(fin)} finished the whole challenge! 🎉`);
-    if (done.length) parts.push(`${list(done)} finished ${done.length === 1 ? "a reading" : "their readings"}.`);
+    if (done.length) parts.push(`${list(done)} reached ${done.length === 1 ? "a milestone" : "milestones"}.`);
     if (th.length) parts.push(`${list(th)} shared ${th.length === 1 ? "a thought" : "thoughts"}.`);
     if (!parts.length) continue;
     if (await send(s, { title: "New Testament in 30 Days", body: parts.join(" "), tag: "family", url: "./#feed" })) sentFam++;
@@ -114,12 +114,20 @@ function localParts(tz, d = new Date()) {
     const m = members.get(s.id) || {};
     const off = Number.isInteger(m.off) ? m.off : (s.off || 0);
     const idx = Math.round((Date.UTC(lp.y, lp.m - 1, lp.d) - START) / 864e5) - off;
-    if (idx < 0 || idx > 29) continue;
+    if (idx > 29) continue;
     const d = Array.isArray(m.d) ? m.d : [];
+    if (d.length >= 30 || (idx < 0 && !d.length)) continue;
+    // your own pace: remind only if you haven't finished a milestone today
+    const t = m.t || {};
+    const readToday = d.some(i => { const v = t[i]; if (!v) return false; try { return localParts(tz, new Date(v)).date === lp.date; } catch (e) { return false; } });
     await db.doc(`push/${s.id}`).update({ lastRemind: lp.date });
-    if (d.includes(idx) || d.length >= 30) continue;
-    const behind = Array.from({ length: idx }, (_, i) => i).filter(i => !d.includes(i)).length;
-    const body = behind ? `Day ${idx + 1} is ready, plus ${behind} to catch up. You've got this!` : `Day ${idx + 1} is ready. A few chapters and you're done for today!`;
+    if (readToday) continue;
+    let next = 0; while (d.includes(next)) next++;
+    const due = Math.min(idx + 1, 30), behind = idx > 0 ? Array.from({ length: Math.min(idx, 30) }, (_, i) => i).filter(i => !d.includes(i)).length : 0, ahead = d.length - Math.max(due, 0);
+    const body = idx < 0 ? `Milestone ${next + 1} is ready when you are. The challenge starts Dec 1!`
+      : behind ? `Milestone ${next + 1} is ready, plus ${behind} to catch up. You've got this!`
+      : ahead > 0 ? `Milestone ${next + 1} is ready. You're ${ahead} ahead!`
+      : `Milestone ${next + 1} is ready. A few chapters and you're done for today!`;
     if (await send(s, { title: `Time for today's reading, ${first(m.name || s.name)}`, body, tag: "remind", url: "./" })) sentRem++;
   }
 
