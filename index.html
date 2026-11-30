@@ -1882,7 +1882,7 @@ html[data-skin=refined] body{background:#e2cc9b url(art/journey4.webp) center to
 .pinr b{display:block;font-weight:900;font-size:14.5px}.pinr span{display:block;color:var(--mute);font-weight:600;font-size:14px;margin-top:2px}
 [data-skin=star] .pinr{background:rgba(255,255,255,.05);border:0}
 #famlist .fm[data-prof]{cursor:pointer}
-</style></head><body>
+.sx-sel input[type=date]{font:inherit;font-size:15px;color:var(--ink);background:var(--gray);border:0;border-radius:8px;padding:6px 8px;max-width:150px}.sx-reset{border:0;background:none;padding:0;color:var(--blue);font:inherit;font-weight:800;cursor:pointer;text-decoration:underline}</style></head><body>
 <div class="wrap">
  <header class="top">
   <div class="stat fl" id="stk" title="Day streak"><svg viewBox="0 0 24 24"><path d="M12 2c1 4 6 6 6 12a6 6 0 01-12 0c0-3 1.5-5 3-6.5 0 2 1 3 2 3.5C10 8 11 5 12 2z" fill="#ff9600"/><path d="M12 12c1 2 3 3 3 5.5a3 3 0 01-6 0c0-1.5.8-2.6 1.6-3.3.2 1 .7 1.5 1.2 1.8-.2-1.4 0-2.7.2-4z" fill="#ffd34d"/></svg><b id="streak">0</b></div>
@@ -2097,11 +2097,10 @@ function extrasToday(){
 }
 function cuWindow(){const m=missed().length,rem=30-diffDays();return Math.max(1,Math.min(m,rem>0?rem:7))}
 function curIdx(){const df=diffDays();return df>=0&&df<30?df:firstUnread()}
-function streak(){
- const df=diffDays();if(df<0)return 0;
- let k=Math.min(df,29);if(!done(k)&&df<30)k--;
- let n=0;while(k>=0&&done(k)){n++;k--}return n;
-}
+/* streak = days in a row with at least one finished reading (by the calendar, so early starters and late joiners count too) */
+function calStreak(t,d){const ds=new Set();(d||[]).forEach(i=>{const v=t&&t[i];if(v){try{const x=new Date(v);if(!isNaN(x))ds.add(iso(x))}catch(e){}}});
+ const x=today0();if(!ds.has(iso(x)))x.setDate(x.getDate()-1);let n=0;while(ds.has(iso(x))){n++;x.setDate(x.getDate()-1)}return n}
+function streak(){return calStreak(st.t,st.d)}
 
 /* Jesus */
 const QUOTES=[
@@ -2540,7 +2539,7 @@ function memberStatus(m){
  if(behind<=0)return{cls:"on",t:"Caught up",read};
  return{cls:"be",t:`Catching up · ${behind}`,read};
 }
-function memberStreak(m){const off=Number.isInteger(m.off)?m.off:0,st0=parse(START);st0.setDate(st0.getDate()+off);const df=Math.round((today0()-st0)/DAY);if(df<0)return 0;const set=new Set(m.d||[]);let k=Math.min(df,29);if(!set.has(k)&&df<30)k--;let n=0;while(k>=0&&set.has(k)){n++;k--}return n}
+function memberStreak(m){return calStreak(m.t,m.d)}
 function renderFam(){
  const c=cloud(),L=$("famlist");
  if(!c){L.innerHTML=`<div class="fam-empty">The Social page is loading. Make sure you're online.</div>`;$("famsum").textContent="Everyone reading together";return}
@@ -2846,7 +2845,7 @@ function renderPrefs(){
  const nm=st.n||(me&&me.name)||"";
  M.innerHTML=`<h2 id="shT">Settings</h2>
   <button class="sx-prof" id="sxacct" type="button">${avatar(nm||"?")}<span class="sx-l"><b>${esc(nm||"Add your name")}</b><small>${me?(SYNC&&!SYNC.ok?"Signed in · will sync when online":"Signed in · progress saved"):"Not signed in · tap to sign in"}</small></span><i class="sx-ch" aria-hidden="true"></i></button>
-  ${g("Reading",row("sxplanr","Reading plan",st.p==="ess"?"Essentials":"Full")+row("sxtext","Text size, colors & fonts")+tgl("tcomm",st.rs.comm,"Community highlights","Faint underlines on verses others highlighted")+tgl("tlp",st.rs.lp!==false,"Progress in the Library","Green chapters when you read freely"))}
+  ${g("Reading",row("sxplanr","Reading plan",st.p==="ess"?"Essentials":"Full")+`<label class="tg sx-sel"><div><b>Start date</b><small>${st.off?`Default is Tue, Dec 1 · <button type="button" class="sx-reset" id="tstartr">Reset</button>`:"Everyone starts Tue, Dec 1"}</small></div><input type="date" id="tstart" min="2026-11-01" max="2026-12-31" value="${st.s}"></label>`+row("sxtext","Text size, colors & fonts")+tgl("tcomm",st.rs.comm,"Community highlights","Faint underlines on verses others highlighted")+tgl("tlp",st.rs.lp!==false,"Progress in the Library","Green chapters when you read freely"))}
   ${g("Privacy",tgl("tshare",st.share!==false,"Show my progress","Your checkmarks and streak on the People tab and Home")+tgl("tanon",!!st.anon,"Post anonymously","Your name on thoughts and shared highlights")+tgl("thlfeed",st.hlFeed!==false,"Share my highlights","Post verses you highlight to the feed")+tgl("tmine",st.hlShare!==false,"Count my highlights","Adds to community highlight counts"),
    "With <b>Show my progress</b> off, no one else can see your checkmarks or streak, and nothing is posted to the feed for you automatically. Community highlight counts never show names.")}
   ${g("Notifications",st.nt.on?tgl("tremind",st.nt.remind,"Daily reminder","If you haven't read yet")+(st.nt.remind?`<label class="tg sx-sel"><div><b>Reminder time</b><small>Your local time</small></div><select id="ttime">${times}</select></label>`:"")+tgl("tothers",st.nt.others,"When others read","Finished readings and shared thoughts")+tgl("tsocial",st.nt.social!==false,"Likes & comments","When someone likes or comments on your posts")+row("toff","Turn off notifications",null,"sx-red")
@@ -2866,7 +2865,7 @@ function renderPrefs(){
  sw("tanon",v=>{st.anon=v;save();const c2=cloud();if(c2&&c2.user())c2.setAnon(v).then(()=>{const t=$("tmsg");if(t)t.textContent=v?"Your posts now show as Anonymous.":"Your name is back on your posts."})});
  sw("tsnd",v=>{st.snd=v;save();if(v)sfx("tap")});sw("thlfeed",v=>{st.hlFeed=v;save()});
  sw("tcomm",v=>{st.rs.comm=v;st.rsu=Date.now();applyRS();save9()});sw("tmine",v=>setHlShare(v));sw("tlp",v=>setLP(v));
- sw("tremind",v=>{st.nt.remind=v;save();syncPush();renderPrefs()});sw("tothers",v=>{st.nt.others=v;save();syncPush()});sw("tsocial",v=>{st.nt.social=v;save();syncPush()});
+ sw("tremind",v=>{st.nt.remind=v;save();syncPush();renderPrefs()});sw("tothers",v=>{st.nt.others=v;save();syncPush()});sw("tsocial",v=>{st.nt.social=v;save();syncPush()});{const ts=$("tstart"),setOff=o=>{st.off=o;setStart();st.plan=null;save();try{render()}catch(e){}try{if(view==="home")renderDash()}catch(e){}renderPrefs()};if(ts)ts.onchange=()=>{const v=ts.value;if(!/^\d{4}-\d{2}-\d{2}$/.test(v))return;setOff(Math.round((parse(v)-parse(START))/DAY))};const tr=$("tstartr");if(tr)tr.onclick=e=>{e.preventDefault();setOff(0)}}
  const tt=$("ttime");if(tt)tt.onchange=()=>{st.nt.time=tt.value;save();syncPush()};
  const tn=$("ton");if(tn)tn.onclick=async()=>{tn.disabled=true;const m=await enablePush().catch(e=>"Couldn't turn on notifications. "+(e&&e.message||""));$("tmsg").textContent=m||"";tn.disabled=false;if(!m)renderPrefs()};
  const tf=$("toff");if(tf)tf.onclick=async()=>{await disablePush();renderPrefs()};
