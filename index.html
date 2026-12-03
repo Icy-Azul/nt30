@@ -1946,8 +1946,8 @@ html.duofull{--ring:max(env(safe-area-inset-right,0px),62px)}@media (orientation
 html[data-skin=refined] .rdr .v:has(.dcap)>sup{display:none}
 .ringsp{float:right;shape-outside:margin-box}
 .ringpad{display:none}
-html.duofull .rdr.imm:not(.pages) .ringpad{display:block;position:fixed;right:10px;top:6px;width:56px;height:78px;border-radius:28px;background:var(--rbg,#fff);box-shadow:0 0 18px 12px var(--rbg,#fff);z-index:4;pointer-events:none}
-@media (orientation:portrait){html.duofull .rdr.imm:not(.pages) .ringpad{right:20px;top:72px;width:56px;height:86px}}
+html.duofull .rdr.imm:not(.pages) .ringpad{display:block;position:fixed;right:calc(var(--rgr,18px) - 8px);top:calc(var(--rgt,14px) - 8px);width:calc(var(--rgw,40px) + 16px);height:calc(var(--rgh,62px) + 16px);border-radius:28px;background:var(--rbg,#fff);box-shadow:0 0 18px 12px var(--rbg,#fff);z-index:4;pointer-events:none}
+
 </style></head><body>
 <div class="wrap">
  <header class="top">
@@ -2982,7 +2982,7 @@ function duoInfo(){let pr=document.getElementById("saprobe");if(!pr){pr=document
  const cs=getComputedStyle(pr),r=parseFloat(cs.paddingRight)||0,t=parseFloat(cs.paddingTop)||0,l=parseFloat(cs.paddingLeft)||0,land=innerWidth>innerHeight,sw=land?Math.max(screen.width,screen.height):Math.min(screen.width,screen.height);
  return{w:innerWidth,h:innerHeight,sw,r,t,l,fills:innerWidth>=sw-12}}
 function duoFullNow(){const v=duoStyle();if(v!=="auto")return v==="full";const d=duoInfo();return d.fills||d.r>0}
-function applyDuoStyle(){const H=document.documentElement;H.classList.toggle("duofull",H.classList.contains("duo")&&duoFullNow())}
+function applyDuoStyle(){const H=document.documentElement;H.classList.toggle("duofull",H.classList.contains("duo")&&duoFullNow());try{ringVars()}catch(e){}}
 addEventListener("resize",applyDuoStyle);
 function setDuo(v){try{localStorage.setItem("nt30-duo",v?"1":"0")}catch(e){}document.documentElement.classList.toggle("duo",!!v);applyDuoStyle();setTimeout(()=>{drawMaps();placeStar();if(view==="home")renderDash()},60)}
 document.documentElement.classList.toggle("duo",duoOn());applyDuoStyle();
@@ -3983,17 +3983,21 @@ let ANCH=null;function anchorNow(){if(ANCH&&Date.now()<ANCH.until&&ANCH.r)return
 function relayoutKeep(){if(!PM()||RDR.hidden||innerWidth<200||innerHeight<200)return;const a=anchorNow();layoutPages();if(a){const el=$("v-"+a.replace(/\./g,"_"));if(el)goPage(pageOf(el),false)}}
 addEventListener("resize",()=>{if(!RDR.hidden){clearTimeout(relayoutKeep._t);relayoutKeep._t=setTimeout(()=>{const a=anchorNow();layoutPages();if(a&&PM()){const el=$("v-"+a.replace(/\./g,"_"));if(el)goPage(pageOf(el),false)}},150)}});
 /* Duo full screen: text flows around the clock and battery ring instead of under it */
-function ringBox(){return innerWidth>innerHeight?{r:18,t:14,w:40,h:62}:{r:28,t:80,w:40,h:70}}
-function ringWrap(B){B.querySelectorAll(".ringsp").forEach(x=>x.remove());
+function ringBox(){const W=innerWidth,H=innerHeight;return W>H?{r:.0261*W,t:.0372*H,w:.0479*W,h:.1146*H}:{r:.0529*W,t:.1205*H,w:.0973*W,h:.1057*H}}
+function ringVars(){const H=document.documentElement;if(!H.classList.contains("duofull")){["--rail","--railtop","--rgr","--rgt","--rgw","--rgh"].forEach(v=>H.style.removeProperty(v));return}
+ const b=ringBox(),land=innerWidth>innerHeight,cx=b.r+b.w/2;H.style.setProperty("--rail",Math.round(cx*2)+"px");H.style.setProperty("--railtop",Math.round(b.t+b.h+(land?14:18))+"px");
+ H.style.setProperty("--rgr",Math.round(b.r)+"px");H.style.setProperty("--rgt",Math.round(b.t)+"px");H.style.setProperty("--rgw",Math.round(b.w)+"px");H.style.setProperty("--rgh",Math.round(b.h)+"px")}
+addEventListener("resize",()=>setTimeout(ringVars,0));
+function ringWrap(B){B.querySelectorAll(".ringsp").forEach(x=>x.remove());B.querySelectorAll("[data-ringmr]").forEach(x=>{x.style.marginRight="";delete x.dataset.ringmr});
  if(!RDR.classList.contains("imm")||!document.documentElement.classList.contains("duofull")||!PG.step)return;
  const book=RDR.classList.contains("book"),colW=PG.step/(book?2:1),rb=ringBox(),ringL=innerWidth-rb.r-rb.w-10,ringB=rb.t+rb.h+8;
- const blocks=()=>[...B.querySelectorAll(".rch>.rcht,.rch>.rsum,.v,.rfin")];
+ const blocks=()=>[...B.querySelectorAll(".rch>.rcht,.rch>.rsum,.v,.rfin,.rpn,.rch>.rbk")];
  const br=B.getBoundingClientRect(),bl=br.left-B.scrollLeft,colOf=r=>Math.floor((r.left-bl+4)/colW);
  let guard=0;for(let c=book?1:0;c<400&&guard<600;c+=book?2:1){guard++;
   const n=Math.max(1,Math.round(B.scrollWidth/colW));if(c>=n)break;
   for(const el of blocks()){const r=el.getClientRects()[0];if(!r||!r.width||colOf(r)!==c||r.top>=ringB)continue;
    const pageStart=Math.floor(c*colW/PG.step)*PG.step,w=Math.round((r.right-bl-pageStart+br.left)-ringL),h=Math.round(ringB-r.top);
-   if(w<=4||h<=4)continue;const sp=document.createElement("i");sp.className="ringsp";sp.setAttribute("aria-hidden","true");sp.style.cssText=`float:right;width:${w}px;height:${h}px;display:block;pointer-events:none`;el.insertBefore(sp,el.firstChild)}}
+   if(w<=4||h<=4)continue;if(/flex|grid/.test(getComputedStyle(el).display)){el.dataset.ringmr="1";el.style.marginRight=w+"px";continue}const sp=document.createElement("i");sp.className="ringsp";sp.setAttribute("aria-hidden","true");sp.style.cssText=`float:right;width:${w}px;height:${h}px;display:block;pointer-events:none`;el.insertBefore(sp,el.firstChild)}}
  for(let k=0;k<2;k++)B.querySelectorAll(".ringsp").forEach(sp=>{const r=sp.getBoundingClientRect(),h=Math.round(ringB-r.top);if(h>4)sp.style.height=h+"px";else sp.remove()})
  clearTimeout(ringWrap._t);ringWrap._t=setTimeout(()=>{if(RDR.hidden||!RDR.classList.contains("imm"))return;const off=[...B.querySelectorAll(".ringsp")].some(sp=>{const r=sp.getBoundingClientRect();return r.left>=0&&r.left<innerWidth&&Math.abs(r.height-(ringB-r.top))>3});if(off&&typeof relayoutKeep==="function")relayoutKeep()},500)}
 /* keep each chapter heading on the same page as its first verse */
