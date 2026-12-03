@@ -1882,7 +1882,7 @@ html[data-skin=refined] body{background:#e2cc9b url(art/journey4.webp) center to
 .pinr b{display:block;font-weight:900;font-size:14.5px}.pinr span{display:block;color:var(--mute);font-weight:600;font-size:14px;margin-top:2px}
 [data-skin=star] .pinr{background:rgba(255,255,255,.05);border:0}
 #famlist .fm[data-prof]{cursor:pointer}
-.sx-sel input[type=date]{font:inherit;font-size:15px;color:var(--ink);background:var(--gray);border:0;border-radius:8px;padding:6px 8px;max-width:150px}.sx-reset{border:0;background:none;padding:0;color:var(--blue);font:inherit;font-weight:800;cursor:pointer;text-decoration:underline}html.duofull{--cxr:max(env(safe-area-inset-right,0px),90px)}@media (orientation:portrait){html.duofull{--cxr:max(env(safe-area-inset-right,0px),116px)}}
+.sx-sel input[type=date]{font:inherit;font-size:15px;color:var(--ink);background:var(--gray);border:0;border-radius:8px;padding:6px 8px;max-width:150px}.sx-reset{border:0;background:none;padding:0;color:var(--blue);font:inherit;font-weight:800;cursor:pointer;text-decoration:underline}html.duofull{--cxr:max(env(safe-area-inset-right,0px),66px)}@media (orientation:portrait){html.duofull{--cxr:max(env(safe-area-inset-right,0px),80px)}}
 html.duofull .top{padding-right:calc(14px + var(--cxr))}
 html.duofull .rtop{padding-right:calc(10px + var(--cxr))}
 html.duofull .rdr.imm .rtop{padding-right:calc(10px + var(--cxr))}
@@ -1892,10 +1892,11 @@ html.duofull .socx{right:calc(12px + var(--cxr))}
 html.duofull .onb-top{padding-right:var(--cxr)}
 
 /* ===== Duo: navigation rail on the right, under the system clock and battery ===== */
-html.rail{--rail:92px;--railtop:132px;--cxr:0px}
-@media (orientation:portrait){html.rail{--railtop:250px}}
+html.rail{--rail:80px;--railtop:96px;--cxr:0px}
+@media (orientation:portrait){html.rail{--railtop:164px}}
+@media (max-width:520px){html.rail{--rail:72px}}
 html.rail body{padding-right:var(--rail)}
-html.rail .bnav{left:auto!important;right:0!important;top:0!important;bottom:0!important;width:var(--rail);display:flex!important;flex-direction:column;justify-content:center;align-items:stretch;gap:14px;padding:var(--railtop) 8px calc(14px + env(safe-area-inset-bottom))!important;border-top:0!important;border-left:1px solid var(--line);box-shadow:none}
+html.rail .bnav{left:auto!important;right:0!important;top:0!important;bottom:0!important;width:var(--rail);display:flex!important;flex-direction:column;justify-content:center;align-items:stretch;gap:14px;padding:var(--railtop) 6px calc(78px + env(safe-area-inset-bottom))!important;border-top:0!important;border-left:1px solid var(--line);box-shadow:none}
 [data-skin=star] html.rail .bnav,html.rail[data-skin=star] .bnav{border-left:1px solid rgba(255,255,255,.08)}
 html.rail .bnav button{flex:0 0 auto;max-width:none;min-height:62px;padding:8px 2px!important;font-size:11.5px;border-radius:16px;gap:4px}
 html.rail .bnav .ctr{padding:6px 0!important;justify-content:center;align-items:center}
@@ -1914,6 +1915,30 @@ html.rail .rdr:not([hidden]):not(.imm) ~ .rtools{display:flex;position:fixed;top
 .rtools .rib.raa{display:grid;grid-template-columns:auto auto;justify-content:center;align-content:center;row-gap:3px}.rtools .rib.raa::after{grid-column:1/-1;justify-self:center}.rtools .rib.raa span{font-size:19px}
 .rtools .rib.rbm[aria-pressed=true]::after{color:#d9675e}
 html.rail[data-skin=basic] .bnav,html.rail[data-skin=playful] .bnav,html.rail[data-skin=shuffle] .bnav{background:var(--bg,#f2f8fe)!important}html.rail .rtools{box-shadow:none}
+
+/* rail mode: every menu lives in the right column */
+html.rail .top{display:none!important}
+html.rail .wrap{padding-top:calc(10px + env(safe-area-inset-top))}
+.railst{display:none}
+html.rail .railst{display:flex;position:absolute;left:0;right:0;bottom:calc(16px + env(safe-area-inset-bottom));flex-direction:column;align-items:center;gap:8px;font:800 14px var(--f-sans,Nunito,sans-serif);color:var(--ink)}
+html.rail .railst .rs{display:flex;align-items:center;gap:5px}
+html.rail .railst svg{width:20px;height:20px}
+.rdr.railr .rtop,.rdr.railr .rpager{display:none!important}
+.rdr.railr.pages .rbody,.rdr.railr.pages .rcurl,.rdr.railr.pages .rflapw,.rdr.railr.pages .rflsh,.rdr.railr.pages .rcunder{top:0!important;bottom:0!important}
+.rdr.railr.pages .rbody,.rdr.railr.pages .rcurl{padding-top:calc(24px + env(safe-area-inset-top))!important;padding-bottom:calc(30px + env(safe-area-inset-bottom) * .6)!important}
+.rdr.railr.book .rgutter{top:0;bottom:0}
+.rdr.railr:not(.pages) .rbody{padding-top:calc(20px + env(safe-area-inset-top))}
+.rtools .rtsp{flex:0 0 6px}
+.rtools .rtpg{display:flex;flex-direction:column;align-items:center;gap:2px;width:100%}
+.rtools .rtpg .rpb2{display:flex;gap:4px}
+.rtools .rtpg button{width:38px;height:38px;border:0;border-radius:12px;background:var(--rchip,#f2f2f5);color:var(--rink);display:grid;place-items:center;cursor:pointer}
+.rtools .rtpg button:disabled{opacity:.35}
+.rtools .rtpg svg{width:18px;height:18px}
+.rtools .rtpg span{font:700 11px var(--f-sans,system-ui);color:var(--rmute)}
+.rdr:not(.pages) ~ .rtools .rtpg{display:none}
+@media (max-height:620px){html.rail .bnav{gap:6px!important}html.rail .bnav button{min-height:50px;padding:5px 2px!important;font-size:10.5px}html.rail .bnav .ctr .cb{width:44px;height:44px}html.rail .bnav .ctr .cb svg{width:22px!important;height:22px!important}.rtools{gap:8px!important}.rtools .rib{min-height:48px}html.rail .railst{gap:4px;bottom:calc(10px + env(safe-area-inset-bottom))}}
+.rimmfin{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom));z-index:6;width:auto!important;padding:0 26px!important;height:48px;box-shadow:0 8px 24px rgba(0,0,0,.18)}.rimmfin[hidden]{display:none}
+.toast9{max-width:calc(100vw - 32px);white-space:normal!important;text-align:center;box-sizing:border-box}
 </style></head><body>
 <div class="wrap">
  <header class="top">
@@ -2130,9 +2155,10 @@ function extrasToday(){
 function cuWindow(){const m=missed().length,rem=30-diffDays();return Math.max(1,Math.min(m,rem>0?rem:7))}
 function curIdx(){const df=diffDays();return df>=0&&df<30?df:firstUnread()}
 /* streak = days in a row with at least one finished reading (by the calendar, so early starters and late joiners count too) */
-function calStreak(t,d){const ds=new Set();(d||[]).forEach(i=>{const v=t&&t[i];if(v){try{const x=new Date(v);if(!isNaN(x))ds.add(iso(x))}catch(e){}}});
+function calStreak(t,d,extra){const ds=new Set(extra||[]);(d||[]).forEach(i=>{const v=t&&t[i];if(v){try{const x=new Date(v);if(!isNaN(x))ds.add(iso(x))}catch(e){}}});
  const x=today0();if(!ds.has(iso(x)))x.setDate(x.getDate()-1);let n=0;while(ds.has(iso(x))){n++;x.setDate(x.getDate()-1)}return n}
-function streak(){return calStreak(st.t,st.d)}
+function readDates(){const ds=new Set();Object.values(st.rd||{}).forEach(v=>{try{const x=new Date(v);if(!isNaN(x))ds.add(iso(x))}catch(e){}});return [...ds].sort().slice(-90)}
+function streak(){return calStreak(st.t,st.d,readDates())}
 /* milestones: the calendar (Dec 1 by default, or the day you joined) only sets the pace */
 function readTodayMe(){const k=iso(today0());return (st.d||[]).some(i=>{const v=st.t&&st.t[i];if(!v)return false;try{return iso(new Date(v))===k}catch(e){return false}})}
 function lastDoneIdx(){let best=-1,bt=0;(st.d||[]).forEach(i=>{const v=st.t&&st.t[i],t=v?+new Date(v):0;if(t>=bt){bt=t;best=i}});return best<0?0:best}
@@ -2555,7 +2581,7 @@ function setSkin(k){skinPref=k;try{localStorage.setItem(SK,k)}catch(e){}if(k==='
 
 /* ===== cloud bridge (Firebase module sets window.NTCloud) ===== */
 const cloud=()=>window.NTCloud&&window.NTCloud.ready?window.NTCloud:null;
-window.NT={get:()=>({d:st.d.slice(),n:st.n,off:st.off,plan:st.plan||null,skin:skinPref,pu:st.pu||0,p:st.p,t:st.t||{},share:st.share!==false,anon:!!st.anon,notes:st.notes||{},nt:st.nt,snd:!!st.snd,pin:st.pin||null}),
+window.NT={get:()=>({d:st.d.slice(),n:st.n,off:st.off,plan:st.plan||null,skin:skinPref,pu:st.pu||0,p:st.p,t:st.t||{},share:st.share!==false,anon:!!st.anon,notes:st.notes||{},nt:st.nt,snd:!!st.snd,pin:st.pin||null,rdd:readDates()}),
  apply:(c)=>{if(!c)return;if(c.pin!==undefined&&(+c.pu||0)>=(+st.pu||0))st.pin=c.pin||null;else if(c.pin&&!st.pin)st.pin=c.pin;const u=new Set([...(st.d||[]),...(c.d||[])].filter(x=>Number.isInteger(x)&&x>=0&&x<30));st.d=[...u];
   if(c.name&&!st.n)st.n=c.name;if(Number.isInteger(c.off)&&!st.off)st.off=c.off;if(c.plan&&!st.plan)st.plan=c.plan;if(c.t)st.t=Object.assign({},c.t,st.t||{});const newer=(+c.pu||0)>(+st.pu||0);if(c._priv)st.notes=Object.assign({},c._priv.notes||{},st.notes||{});if(newer){if(c.name)st.n=c.name;if(c.p){st.p=c.p==="ess"?"ess":"full";DAYS=st.p==="ess"?ESS:FULL}st.share=c.share!==false;if(c._priv){if(c._priv.anon!=null)st.anon=!!c._priv.anon;if(c._priv.nt)st.nt=Object.assign({},st.nt||{},c._priv.nt);if(c._priv.snd!=null)st.snd=!!c._priv.snd}if(Number.isInteger(c.off))st.off=c.off;st.pu=+c.pu}setStart();
   try{localStorage.setItem(K,JSON.stringify(st))}catch(e){}
@@ -2580,7 +2606,7 @@ function memberStatus(m){
  if(behind<=0)return{cls:"on",t:"Caught up",read};
  return{cls:"be",t:`Catching up · ${behind}`,read};
 }
-function memberStreak(m){return calStreak(m.t,m.d)}
+function memberStreak(m){return calStreak(m.t,m.d,Array.isArray(m.rdd)?m.rdd:[])}
 function renderFam(){
  const c=cloud(),L=$("famlist");
  if(!c){L.innerHTML=`<div class="fam-empty">The Social page is loading. Make sure you're online.</div>`;$("famsum").textContent="Everyone reading together";return}
@@ -2885,14 +2911,14 @@ function renderPrefs(){
  const nm=st.n||(me&&me.name)||"";
  M.innerHTML=`<h2 id="shT">Settings</h2>
   <button class="sx-prof" id="sxacct" type="button">${avatar(nm||"?")}<span class="sx-l"><b>${esc(nm||"Add your name")}</b><small>${me?(SYNC&&!SYNC.ok?"Signed in · will sync when online":"Signed in · progress saved"):"Not signed in · tap to sign in"}</small></span><i class="sx-ch" aria-hidden="true"></i></button>
-  ${g("Reading",row("sxplanr","Reading plan",st.p==="ess"?"Essentials":"Full")+`<label class="tg sx-sel"><div><b>Start date</b><small>${st.off?`Default is Tue, Dec 1 · <button type="button" class="sx-reset" id="tstartr">Reset</button>`:"Everyone starts Tue, Dec 1"}</small></div><input type="date" id="tstart" min="2026-11-01" max="2026-12-31" value="${st.s}"></label>`+row("sxtext","Text size, colors & fonts")+tgl("tcomm",st.rs.comm,"Community highlights","Faint underlines on verses others highlighted")+tgl("tlp",st.rs.lp!==false,"Progress in the Library","Green chapters when you read freely"))}
+  ${g("Reading",row("sxplanr","Reading plan",st.p==="ess"?"Essentials":"Full")+`<label class="tg sx-sel"><div><b>Start date</b><small>${st.off?`Default is Tue, Dec 1 · <button type="button" class="sx-reset" id="tstartr">Reset</button>`:"Everyone starts Tue, Dec 1"}</small></div><input type="date" id="tstartdt" min="2026-11-01" max="2026-12-31" value="${st.s}"></label>`+row("sxtext","Text size, colors & fonts")+tgl("tcomm",st.rs.comm,"Community highlights","Faint underlines on verses others highlighted")+tgl("tlp",st.rs.lp!==false,"Progress in the Library","Green chapters when you read freely"))}
   ${g("Privacy",tgl("tshare",st.share!==false,"Show my progress","Your checkmarks and streak on the People tab and Home")+tgl("tanon",!!st.anon,"Post anonymously","Your name on thoughts and shared highlights")+tgl("thlfeed",st.hlFeed!==false,"Share my highlights","Post verses you highlight to the feed")+tgl("tmine",st.hlShare!==false,"Count my highlights","Adds to community highlight counts"),
    "With <b>Show my progress</b> off, no one else can see your checkmarks or streak, and nothing is posted to the feed for you automatically. Community highlight counts never show names.")}
   ${g("Notifications",st.nt.on?tgl("tremind",st.nt.remind,"Daily reminder","If you haven't read yet")+(st.nt.remind?`<label class="tg sx-sel"><div><b>Reminder time</b><small>Your local time</small></div><select id="ttime">${times}</select></label>`:"")+tgl("tothers",st.nt.others,"When others read","Finished readings and shared thoughts")+tgl("tsocial",st.nt.social!==false,"Likes & comments","When someone likes or comments on your posts")+row("toff","Turn off notifications",null,"sx-red")
    :`<button class="sx-r" id="ton" type="button"${canPush||!isIOS()?"":" disabled"}><span class="sx-l">Turn on notifications</span><i class="sx-ch" aria-hidden="true"></i></button>`,
    st.nt.on?"":canPush||!isIOS()?"Get a daily reminder and see when others read.":"Add this app to your Home Screen and open it from there to turn on notifications.")}
   <p class="sx-f" id="tmsg"></p>
-  ${g("Appearance",row("sxthemer","Theme",th)+tgl("tsnd",st.snd,"Sound effects","Little chimes when you finish")+tgl("tduo",duoOn(),"iPhone Duo layout","Two columns on the unfolded screen. This phone only.").replace("<b>iPhone Duo layout</b>",'<b>iPhone Duo layout<span class="expb">Beta</span></b>')+(duoOn()?`<label class="tg sx-sel"><div><b>Duo screen style</b><small>${duoStyle()==="auto"?(duoFullNow()?"Detected: full screen":"Detected: side bar"):"Match your iOS version"}</small></div><select id="tduostyle"><option value="auto"${duoStyle()==="auto"?" selected":""}>Automatic</option><option value="full"${duoStyle()==="full"?" selected":""}>Full screen (iOS 27.3)</option><option value="classic"${duoStyle()==="classic"?" selected":""}>Side bar (iOS 27.2 and earlier)</option></select></label>`:""))}
+  ${g("Appearance",row("sxthemer","Theme",th)+tgl("tsnd",st.snd,"Sound effects","Little chimes when you finish")+tgl("tduo",duoOn(),"iPhone Duo layout","Two columns on the unfolded screen. This phone only.").replace("<b>iPhone Duo layout</b>",'<b>iPhone Duo layout<span class="expb">Beta</span></b>')+(duoOn()?`<label class="tg sx-sel"><div><b>Duo screen style</b><small>${duoStyle()==="auto"?(duoFullNow()?"Detected: full screen":"Detected: side bar"):"Match your iOS version"}${(()=>{const d=duoInfo();return `<br><span style="opacity:.7">Screen ${d.sw} · app ${d.w}×${d.h} · edges ${d.t}/${d.r}/${d.l}</span>`})()}</small></div><select id="tduostyle"><option value="auto"${duoStyle()==="auto"?" selected":""}>Automatic</option><option value="full"${duoStyle()==="full"?" selected":""}>Full screen (iOS 27.3)</option><option value="classic"${duoStyle()==="classic"?" selected":""}>Side bar (iOS 27.2 and earlier)</option></select></label>`:""))}
   ${g("Help",row("sxhome","Add to Home Screen")+row("sxtour","Welcome tour")+row("sxbk","Back up & restore"))}
   ${g("",row("sxreset","Start over",null,"sx-red"))}`;
  const on=(id,f)=>{const e=$(id);if(e)e.onclick=f};
@@ -2905,7 +2931,7 @@ function renderPrefs(){
  sw("tanon",v=>{st.anon=v;save();const c2=cloud();if(c2&&c2.user())c2.setAnon(v).then(()=>{const t=$("tmsg");if(t)t.textContent=v?"Your posts now show as Anonymous.":"Your name is back on your posts."})});
  sw("tsnd",v=>{st.snd=v;save();if(v)sfx("tap")});sw("thlfeed",v=>{st.hlFeed=v;save()});
  sw("tcomm",v=>{st.rs.comm=v;st.rsu=Date.now();applyRS();save9()});sw("tmine",v=>setHlShare(v));sw("tlp",v=>setLP(v));
- sw("tremind",v=>{st.nt.remind=v;save();syncPush();renderPrefs()});sw("tothers",v=>{st.nt.others=v;save();syncPush()});sw("tsocial",v=>{st.nt.social=v;save();syncPush()});{const ts=$("tstart"),setOff=o=>{st.off=o;setStart();st.plan=null;save();try{render()}catch(e){}try{if(view==="home")renderDash()}catch(e){}renderPrefs()};if(ts)ts.onchange=()=>{const v=ts.value;if(!/^\d{4}-\d{2}-\d{2}$/.test(v))return;setOff(Math.round((parse(v)-parse(START))/DAY))};const tr=$("tstartr");if(tr)tr.onclick=e=>{e.preventDefault();setOff(0)}}
+ sw("tremind",v=>{st.nt.remind=v;save();syncPush();renderPrefs()});sw("tothers",v=>{st.nt.others=v;save();syncPush()});sw("tsocial",v=>{st.nt.social=v;save();syncPush()});{const ts=$("tstartdt"),setOff=o=>{st.off=o;setStart();st.plan=null;save();try{render()}catch(e){}try{if(view==="home")renderDash()}catch(e){}renderPrefs()};if(ts)ts.onchange=()=>{const v=ts.value;if(!/^\d{4}-\d{2}-\d{2}$/.test(v))return;setOff(Math.round((parse(v)-parse(START))/DAY))};const tr=$("tstartr");if(tr)tr.onclick=e=>{e.preventDefault();setOff(0)}}
  const tt=$("ttime");if(tt)tt.onchange=()=>{st.nt.time=tt.value;save();syncPush()};
  const tn=$("ton");if(tn)tn.onclick=async()=>{tn.disabled=true;const m=await enablePush().catch(e=>"Couldn't turn on notifications. "+(e&&e.message||""));$("tmsg").textContent=m||"";tn.disabled=false;if(!m)renderPrefs()};
  const tf=$("toff");if(tf)tf.onclick=async()=>{await disablePush();renderPrefs()};
@@ -2938,7 +2964,10 @@ function playSig(root,done){
 /* ---------- experimental duo layout (this device only) ---------- */
 function duoOn(){try{return localStorage.getItem("nt30-duo")==="1"}catch(e){return false}}
 function duoStyle(){try{const v=localStorage.getItem("nt30-duostyle");return v==="full"||v==="classic"?v:"auto"}catch(e){return "auto"}}
-function duoFullNow(){const v=duoStyle();if(v!=="auto")return v==="full";const land=innerWidth>innerHeight,sw=land?Math.max(screen.width,screen.height):Math.min(screen.width,screen.height);return innerWidth>=sw-12}
+function duoInfo(){let pr=document.getElementById("saprobe");if(!pr){pr=document.createElement("i");pr.id="saprobe";pr.style.cssText="position:fixed;top:0;left:0;width:0;height:0;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)";document.body.appendChild(pr)}
+ const cs=getComputedStyle(pr),r=parseFloat(cs.paddingRight)||0,t=parseFloat(cs.paddingTop)||0,l=parseFloat(cs.paddingLeft)||0,land=innerWidth>innerHeight,sw=land?Math.max(screen.width,screen.height):Math.min(screen.width,screen.height);
+ return{w:innerWidth,h:innerHeight,sw,r,t,l,fills:innerWidth>=sw-12}}
+function duoFullNow(){const v=duoStyle();if(v!=="auto")return v==="full";const d=duoInfo();return d.fills||d.r>0}
 function applyDuoStyle(){const H=document.documentElement;H.classList.toggle("duofull",H.classList.contains("duo")&&duoFullNow())}
 addEventListener("resize",applyDuoStyle);
 function setDuo(v){try{localStorage.setItem("nt30-duo",v?"1":"0")}catch(e){}document.documentElement.classList.toggle("duo",!!v);applyDuoStyle();setTimeout(()=>{drawMaps();placeStar();if(view==="home")renderDash()},60)}
@@ -3196,8 +3225,24 @@ setTimeout(()=>{if(!cloud()&&!st.owner){const o=$("onb");if(o&&!o.hidden&&!GATE)
 {const H=document.documentElement,tools=document.createElement("div");tools.className="rtools";tools.setAttribute("aria-label","Reading tools");document.body.appendChild(tools);
  const ids=[["rlisten","Listen"],["rfsb","Full screen"],["rbm","Save spot"],["raa","Text"]];
  const place=on=>{const R=document.getElementById("reader");if(R&&(R.compareDocumentPosition(tools)&Node.DOCUMENT_POSITION_PRECEDING))document.body.appendChild(tools);const top=document.querySelector("#reader .rtop"),pr=top&&top.querySelector(".rprog");ids.forEach(([id,l])=>{const b=document.getElementById(id);if(!b)return;b.dataset.l=l;if(on){if(b.parentNode!==tools)tools.appendChild(b)}else if(top&&b.parentNode!==top)top.insertBefore(b,pr||null)})};
- let was=null;const upd=()=>{const on=H.classList.contains("duofull")&&innerWidth>=600;place(on);if(on===was)return;was=on;H.classList.toggle("rail",on);try{const n=document.querySelector(".bnav");if(n){n.style.removeProperty("top");n.style.removeProperty("bottom")}}catch(e){}try{if(typeof relayoutKeep==="function"&&typeof RDR!=="undefined"&&!RDR.hidden)setTimeout(relayoutKeep,60)}catch(e){}};
- new MutationObserver(upd).observe(H,{attributes:true,attributeFilter:["class"]});addEventListener("resize",upd);upd()}
+ let was=null;const upd=()=>{const on=H.classList.contains("duofull");place(on);if(on===was)return;was=on;H.classList.toggle("rail",on);try{const n=document.querySelector(".bnav");if(n){n.style.removeProperty("top");n.style.removeProperty("bottom")}}catch(e){}try{if(typeof relayoutKeep==="function"&&typeof RDR!=="undefined"&&!RDR.hidden)setTimeout(relayoutKeep,60)}catch(e){}};
+ /* back + page turning in the column */
+ const CHL='<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>',CHR='<svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+ const bk=document.createElement("button");bk.className="rib rtb";bk.type="button";bk.dataset.l="Back";bk.setAttribute("aria-label","Back");bk.innerHTML=CHL;bk.onclick=()=>{const b=document.getElementById("rback");if(b)b.click()};
+ const sp1=document.createElement("i");sp1.className="rtsp";const sp2=document.createElement("i");sp2.className="rtsp";
+ const pg=document.createElement("div");pg.className="rtpg";pg.innerHTML=`<div class="rpb2"><button type="button" data-d="-1" aria-label="Previous page">${CHL}</button><button type="button" data-d="1" aria-label="Next page">${CHR}</button></div><span id="rtpgl"></span>`;
+ pg.querySelectorAll("button").forEach(b=>b.onclick=()=>{try{goPage(PG.i+(+b.dataset.d),true)}catch(e){}});
+ tools.append(bk,sp1);const tail=()=>{tools.append(sp2,pg)};
+ const syncPg=()=>{try{const l=document.getElementById("rtpgl");if(l)l.textContent=PG.n?`${PG.i+1} / ${PG.n}`:"";const [a,b]=pg.querySelectorAll("button");a.disabled=PG.i<=0;b.disabled=PG.i>=PG.n-1}catch(e){}};
+ let po=null;const watchPg=()=>{const t=document.getElementById("rpgt");if(t&&!po){po=new MutationObserver(syncPg);po.observe(t,{childList:true,characterData:true,subtree:true})}};
+ /* streak + count at the bottom of the menu column */
+ const nav=document.querySelector(".bnav"),rs=document.createElement("div");rs.className="railst";if(nav)nav.appendChild(rs);
+ const syncSt=()=>{const a=document.querySelector(".top .stat.fl svg"),b=document.querySelector(".top .stat.ck svg");rs.innerHTML=`<span class="rs" title="Day streak">${a?a.outerHTML:""}<b>${(document.getElementById("streak")||{}).textContent||0}</b></span><span class="rs" title="Milestones done">${b?b.outerHTML:""}<b>${(document.getElementById("cnt")||{}).textContent||0}</b></span>`};
+ {const tp=document.querySelector(".top");if(tp)new MutationObserver(syncSt).observe(tp,{childList:true,characterData:true,subtree:true});syncSt()}
+ /* the reader drops its top and bottom bars while the column is showing */
+ const syncR=()=>{const R=document.getElementById("reader");if(!R)return;watchPg();const want=H.classList.contains("rail")&&!R.classList.contains("imm");if(R.classList.contains("railr")!==want){R.classList.toggle("railr",want);try{if(!R.hidden&&typeof relayoutKeep==="function")setTimeout(relayoutKeep,40)}catch(e){}}
+  if(pg.parentNode!==tools)tail();else tools.appendChild(sp2),tools.appendChild(pg);syncPg();try{const cs=getComputedStyle(R);["--rbg","--rink","--rmute","--rline","--rchip","--rbar","--f-sans"].forEach(v=>{const x=cs.getPropertyValue(v);if(x)tools.style.setProperty(v,x.trim())});tools.style.color=cs.getPropertyValue("--rink").trim()}catch(e){}if(!R._railObs){R._railObs=1;new MutationObserver(syncR).observe(R,{attributes:true,attributeFilter:["class","hidden","data-bg","data-ff"]})}};
+ new MutationObserver(()=>{upd();syncR()}).observe(H,{attributes:true,attributeFilter:["class"]});addEventListener("resize",()=>{upd();syncR()});upd();syncR()}
 
 /* ---- one-time nudge when someone falls 3+ days behind ---- */
 function behindBy(){try{const df=diffDays();if(df<3||df>29)return 0;const done=new Set(st.d);let n=0;for(let i=0;i<df;i++)if(!done.has(i))n++;return n}catch(e){return 0}}
@@ -3386,7 +3431,7 @@ function resumeToast(lab,o){let e=$("toast9");if(!e){e=document.createElement("d
  e.innerHTML=`Picked up at <b>${esc(lab)}</b> <button class="tbtn" id="tstart">Start over</button>`;e.classList.remove("show");void e.offsetWidth;e.classList.add("show");clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove("show"),4200);
  const b=$("tstart");if(b)b.onclick=()=>{e.classList.remove("show");if(!RD)return;delete (st.posm||{})[posKey()];if(PM())goPage(0,true);else RDR.scrollTo({top:0,behavior:"smooth"});setTimeout(()=>savePos(true),700)}}
 function savePos(push,manual){if(!RD||(RD._noSave&&!manual))return;const r=RD.spot||firstVisible();if(!r)return;const now=Date.now();st.pos=RD.mode==="day"?{m:"day",i:RD.i,p:RD.p,r,at:now}:{m:"ch",s:RD.s,c:RD.c,r,at:now};st.posm=st.posm||{};const first=RD.list&&RD.list[0]&&`${RD.list[0][0]}.${RD.list[0][1]}.1`;if(r===first&&!manual)delete st.posm[posKey()];else st.posm[posKey()]={r,at:now};if(push)save9();else saveLocal();updBm()}
-function onRScroll(){const B=RDR,max=B.scrollHeight-B.clientHeight;$("rprog").style.width=(max>0?Math.min(100,B.scrollTop/max*100):100)+"%";
+function onRScroll(){immFin();const B=RDR,max=B.scrollHeight-B.clientHeight;$("rprog").style.width=(max>0?Math.min(100,B.scrollTop/max*100):100)+"%";
  RDR.classList.toggle("scrolled",B.scrollTop>6);
  if(RD&&RD.mode==="day"){const top=B.getBoundingClientRect().top+90;let cur=null;B.querySelectorAll(".rch").forEach(c=>{if(c.getBoundingClientRect().top<top)cur=c});const e=$("rcur");if(e){const k=(cur||B.querySelector(".rch"));if(k){const [s,c]=k.dataset.k.split(".");const n=RD.list.length,ix=RD.list.findIndex(x=>chKey(x[0],x[1])===k.dataset.k)+1;e.textContent=n>1?`${chName(s,+c)} · ${ix} of ${n}`:""}}}
  if(RD&&Date.now()-(RD._ut||0)<2500&&!PM()){RD._ut=Date.now();clearTimeout(rPosT);rPosT=setTimeout(()=>{if(!RD||PM())return;const f=firstVisible();if(f){RD.spot=f;savePos(false)}},700);updBm(true)}}
@@ -3783,7 +3828,7 @@ function openRS(){park();const s=$("sheet");s.style.removeProperty("--c");s.styl
  const paintFs=()=>s.querySelectorAll(".rfsb i").forEach((e,k)=>e.classList.toggle("on",FS[k]<=st.rs.fs));
  $("fsd").onclick=()=>{st.rs.fs=FS[Math.max(0,fsIx()-1)];paintFs();up()};$("fsu").onclick=()=>{st.rs.fs=FS[Math.min(FS.length-1,fsIx()+1)];paintFs();up()};
  s.querySelectorAll(".rbg").forEach(b=>b.onclick=()=>{st.rs.bg=b.dataset.bg;s.querySelectorAll(".rbg").forEach(x=>x.setAttribute("aria-pressed",x===b));up()});
- s.querySelectorAll(".rseg").forEach(g=>g.querySelectorAll("button").forEach(b=>b.onclick=()=>{const k=g.dataset.k;st.rs[k]=k==="vl"?b.dataset.v==="true":b.dataset.v;g.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));up();if(k==="pm"){setTimeout(()=>{const a=firstVisibleAny();layoutPages();if(a){const el=$("v-"+a.replace(/\./g,"_"));if(el){if(PM())goPage(pageOf(el),false);else el.scrollIntoView({block:"start"})}}if(PM())toast("Swipe or tap the edges to turn pages")},60)}}));
+ s.querySelectorAll(".rseg").forEach(g=>g.querySelectorAll("button").forEach(b=>b.onclick=()=>{const k=g.dataset.k;st.rs[k]=k==="vl"?b.dataset.v==="true":b.dataset.v;if(k==="pm")st.rs.pmSet=true;g.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));up();if(k==="pm"){setTimeout(()=>{const a=firstVisibleAny();layoutPages();if(a){const el=$("v-"+a.replace(/\./g,"_"));if(el){if(PM())goPage(pageOf(el),false);else el.scrollIntoView({block:"start"})}}if(PM())toast("Swipe or tap the edges to turn pages")},60)}}));
  const sw=(id,f)=>{const e=$(id);e.onclick=()=>{const v=e.getAttribute("aria-checked")!=="true";e.setAttribute("aria-checked",v);f(v)}};
  sw("rsred",v=>{st.rs.red=v;up()});sw("rscomm",v=>{st.rs.comm=v;up();if(v)loadComm()});
  $("rsdone").onclick=closeSheet;
@@ -3898,14 +3943,15 @@ async function renderAdmin9(){const A=$("admin9"),c=cloud();if(!A||!c||!c.isAdmi
 const PG={i:0,n:1,step:1};
 function bookMode(){return document.documentElement.classList.contains("duo")&&innerWidth>=700}
 function PM(){return st.rs.pm==="pages"||bookMode()}
+function curlOn(){return true}
 function firstVisibleAny(){return firstVisible()}
 let pager=null,gutter=null;
 function layoutPages(){
  const on=PM();RDR.classList.toggle("pages",on);RDR.classList.toggle("book",on&&bookMode());
  if(!pager){pager=document.createElement("div");pager.className="rpager";pager.innerHTML=`<button class="rpg" data-d="-1" aria-label="Previous page">${I9.back}</button><span id="rpgt"></span><button class="rpg" data-d="1" aria-label="Next page">${I9.next}</button>`;RDR.appendChild(pager);pager.querySelectorAll(".rpg").forEach(b=>b.onclick=()=>goPage(PG.i+(+b.dataset.d),true));gutter=document.createElement("i");gutter.className="rgutter";RDR.appendChild(gutter)}
  if(!on){RDR.style.removeProperty("--rtop");return}
- RDR.scrollTop=0;const top=RDR.querySelector(".rtop");RDR.style.setProperty("--rtop",RDR.classList.contains("imm")?"0px":top.offsetHeight+"px");
- const B=$("rbody");PG.step=B.clientWidth;void B.offsetHeight;fixHeads(B);PG.n=Math.max(1,Math.round(B.scrollWidth/PG.step));if(PG.i>=PG.n)PG.i=PG.n-1;B.scrollLeft=PG.i*PG.step;updPager();
+ RDR.scrollTop=0;const top=RDR.querySelector(".rtop");RDR.style.setProperty("--rtop",RDR.classList.contains("imm")||RDR.classList.contains("railr")?"0px":top.offsetHeight+"px");
+ const B=$("rbody");PG.step=B.clientWidth;void B.offsetHeight;fixHeads(B);PG.n=Math.max(1,Math.round(B.scrollWidth/PG.step));{const F=$("rfin");if(F&&PG.step){const x=F.getBoundingClientRect().left-B.getBoundingClientRect().left+B.scrollLeft;const fp=Math.floor((x+4)/PG.step)+(RDR.classList.contains("book")?1:1);if(fp>PG.n)PG.n=fp}}if(PG.i>=PG.n)PG.i=PG.n-1;B.scrollLeft=PG.i*PG.step;updPager();
 }
 
 /* ---- full screen reading: tuck away the header and footer ---- */
@@ -3936,14 +3982,16 @@ function updBm(pending){const on=!pending&&bmSaved();document.querySelectorAll("
  const press=()=>{if(!RD)return;RD._noSave=false;RD.spot=PM()?(firstOnPage(PG.i)||firstVisible()):firstVisible();savePos(true,true);toast("Spot saved")};
  $("rbm").onclick=press;b2.onclick=press}
 function pageOf(el){const B=$("rbody"),x=el.getBoundingClientRect().left-B.getBoundingClientRect().left+B.scrollLeft;return Math.max(0,Math.min(PG.n-1,Math.floor((x+4)/PG.step)))}
-function updPager(){const t=$("rpgt");if(!t)return;let ch="";const a=firstVisible();if(a){const p=refParts(a);ch=" · "+chName(p.s,p.c)}t.textContent=`Page ${PG.i+1} of ${PG.n}${ch}`;$("rprog").style.width=((PG.i+1)/PG.n*100)+"%";
+function immFin(){try{let b=$("rimmfin");const want=RD&&RD.mode==="day"&&RDR.classList.contains("imm")&&!RDR.hidden&&!done(RD.i)&&(PM()?PG.i>=PG.n-1:(RDR.scrollTop+RDR.clientHeight>=RDR.scrollHeight-60));let vis=false;const d=$("rdone");if(d){const r=d.getBoundingClientRect();vis=r.width>0&&r.left>=0&&r.right<=innerWidth+1&&r.top>=0&&r.bottom<=innerHeight}
+ if(want&&!vis){if(!b){b=document.createElement("button");b.id="rimmfin";b.type="button";b.className="btn rimmfin";b.textContent="Mark complete";b.onclick=()=>{b.hidden=true;finishDay(RD.i)};RDR.appendChild(b)}b.hidden=false}else if(b)b.hidden=true}catch(e){}}
+function updPager(){setTimeout(immFin,60);const t=$("rpgt");if(!t)return;let ch="";const a=firstVisible();if(a){const p=refParts(a);ch=" · "+chName(p.s,p.c)}t.textContent=`Page ${PG.i+1} of ${PG.n}${ch}`;$("rprog").style.width=((PG.i+1)/PG.n*100)+"%";
  pager.querySelector('[data-d="-1"]').disabled=PG.i<=0;pager.querySelector('[data-d="1"]').disabled=PG.i>=PG.n-1;
  if(RD&&RD.mode==="day"){const e=$("rcur");if(e&&a){const p=refParts(a),n=RD.list.length,ix=RD.list.findIndex(x=>x[0]===p.s&&x[1]===p.c)+1;e.textContent=n>1?`${chName(p.s,p.c)} · ${ix} of ${n}`:""}}}
 function afterPage(user){$("rbody").querySelectorAll(".rend").forEach(e=>{const r=e.getBoundingClientRect();if(r.width&&r.left>-2&&r.right<innerWidth+2)markCh(e.dataset.k,e)});if(user&&RD){RD.spot=firstOnPage(PG.i)||RD.spot;updBm(true);clearTimeout(rPosT);rPosT=setTimeout(()=>savePos(false),250)}}
 function goPage(n,anim){if(!PM())return;if(anim)ANCH=null;const B=$("rbody");n=Math.max(0,Math.min(PG.n-1,n));
  if(n===PG.i){if(anim&&!reduceMo())B.animate([{transform:"translateX(0)"},{transform:`translateX(${PG.i===0?14:-14}px)`},{transform:"translateX(0)"}],{duration:260,easing:"ease-out"});return}
  const dir=n>PG.i?1:-1,from=PG.i;PG.i=n;if(anim&&RD)RD._noSave=false;
- if(anim&&!reduceMo())pageCurl(dir,from,n);else B.scrollLeft=n*PG.step;
+ if(anim&&curlOn())pageCurl(dir,from,n);else B.scrollLeft=n*PG.step;
  updPager();afterPage(anim)}
 function pageCurl(dir,from,to){
  const B=$("rbody"),book=bookMode(),W=RDR.clientWidth;
@@ -4202,7 +4250,7 @@ const email=n=>`${slug(n)||"x"}@nt30.family`;
 let cur=null,members=[],feed=[],unsub=[],timer=null,admin=false,vapid=null,adminUid=null;const ADMIN_EMAIL="shantzhansen@nt30.family";
 let loaded=false,dirty=false,pushing=null;
 const push=async()=>{if(!cur)return;if(!loaded){dirty=true;return}if(pushing){dirty=true;return pushing}dirty=false;const g=window.NT.get();let ok=true;const W=async f=>{try{await f()}catch(e){ok=false;console.warn("[nt30] save failed",e)}};pushing=(async()=>{
- await W(()=>F.setDoc(F.doc(db,"members",cur.uid),{name:(g.n||cur.name||"").slice(0,40),user:cur.user||"",d:g.d,off:g.off||0,plan:g.plan||null,skin:g.skin,pu:g.pu||0,p:g.p||"full",t:g.t||{},share:g.share!==false,pin:g.pin||null,...(window.NT9?window.NT9.counts():{}),updated:F.serverTimestamp()},{merge:true}));
+ await W(()=>F.setDoc(F.doc(db,"members",cur.uid),{name:(g.n||cur.name||"").slice(0,40),user:cur.user||"",d:g.d,off:g.off||0,plan:g.plan||null,skin:g.skin,pu:g.pu||0,p:g.p||"full",t:g.t||{},share:g.share!==false,pin:g.pin||null,rdd:Array.isArray(g.rdd)?g.rdd.slice(-90):[],...(window.NT9?window.NT9.counts():{}),updated:F.serverTimestamp()},{merge:true}));
  if(window.NT9)await W(()=>F.setDoc(F.doc(db,"members",cur.uid,"private","rd"),window.NT9.get(),{merge:true}));
  await W(()=>F.setDoc(F.doc(db,"members",cur.uid,"private","me"),{notes:g.notes||{},nt:g.nt||{},snd:!!g.snd,anon:!!g.anon},{merge:true}));
 })();try{await pushing}finally{pushing=null}if(!ok)dirty=true;if(dirty)setTimeout(push,ok?300:15000);try{window.NT9&&window.NT9.synced(ok)}catch(e){}};
