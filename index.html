@@ -1948,7 +1948,20 @@ html[data-skin=refined] .rdr .v:has(.dcap)>sup{display:none}
 .ringpad{display:none}
 html.duofull .rdr.imm:not(.pages) .ringpad{display:block;position:fixed;right:calc(var(--rgr,18px) - 8px);top:calc(var(--rgt,14px) - 8px);width:calc(var(--rgw,40px) + 16px);height:calc(var(--rgh,62px) + 16px);border-radius:28px;background:var(--rbg,#fff);box-shadow:0 0 18px 12px var(--rbg,#fff);z-index:4;pointer-events:none}
 
-</style><style id="splcss">
+</style><style>
+.rstip{position:fixed;z-index:9000;background:#1d2433;color:#fff;border-radius:16px;padding:14px 16px 12px;box-shadow:0 12px 32px rgba(0,0,0,.28);font:500 14px/1.4 system-ui,-apple-system,sans-serif;opacity:0;transform:translateY(-6px) scale(.97);transition:opacity .22s ease,transform .22s ease}
+.rstip.up{transform:translateY(6px) scale(.97)}.rstip.show{opacity:1;transform:none}
+.rstip b{display:block;font-size:15px;margin-bottom:3px}.rstip p{margin:0;color:#d5dbe8}
+.rstip .rsa{display:inline-block;padding:0 6px;border-radius:6px;background:rgba(255,255,255,.14);font-weight:700;color:#fff}
+.rstip .rsb{display:flex;justify-content:flex-end;gap:8px;margin-top:10px}
+.rstip button{border:0;border-radius:999px;padding:7px 14px;font:600 14px system-ui,-apple-system,sans-serif;cursor:pointer}
+.rstip .rsg{background:transparent;color:#c3cbe0}.rstip .rss{background:#fff;color:#1d2433}
+.rstip .rsarr{position:absolute;width:16px;height:16px;background:#1d2433;transform:rotate(45deg);border-radius:3px}
+.rstip.dn .rsarr{top:-6px}.rstip.up .rsarr{bottom:-6px}
+.rspulse{animation:rsP 1.3s ease 2}
+@keyframes rsP{0%,100%{box-shadow:0 0 0 0 rgba(60,153,238,0)}50%{box-shadow:0 0 0 6px rgba(60,153,238,.35)}}
+</style>
+<style id="splcss">
 #spl{position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;background:linear-gradient(180deg,#3c99ee,#2273c7);transition:opacity .45s ease,transform .45s ease;perspective:700px}
 #spl.out{opacity:0;transform:scale(1.06);pointer-events:none}
 #spl .bk{position:relative;width:92px;height:118px;animation:splIn .5s cubic-bezier(.2,.8,.3,1.2) both}
@@ -3009,8 +3022,8 @@ document.documentElement.classList.toggle("duo",duoOn());applyDuoStyle();
 ["gesturestart","gesturechange"].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
 document.addEventListener("touchmove",e=>{if(e.touches&&e.touches.length>1)e.preventDefault()},{passive:false});
 /* ---------- stay up to date ---------- */
-const BUILD="1795903631";
-async function checkUpdate(){if(location.protocol!=="https:"||BUILD.startsWith("__"))return;try{const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});if(!r.ok)return;const v=(await r.json()).v;
+const BUILD="1796266896";
+async function checkUpdate(){if(location.protocol!=="https:"||BUILD.startsWith("__"))return;try{const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});if(!r.ok)return;const v=String((await r.json()).v||"");
  if(v&&v!==BUILD){let tried="";try{tried=sessionStorage.getItem("nt30-upd")||""}catch(e){}if(tried===v)return;try{sessionStorage.setItem("nt30-upd",v)}catch(e){}save();setTimeout(()=>location.reload(),400)}}catch(e){}}
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")checkUpdate()});setTimeout(checkUpdate,1500);
 /* ---------- shuffle theme when coming back to the app ---------- */
@@ -3277,6 +3290,26 @@ setTimeout(()=>{if(!cloud()&&!st.owner){const o=$("onb");if(o&&!o.hidden&&!GATE)
   if(pg.parentNode!==tools)tail();else tools.appendChild(sp2),tools.appendChild(pg);syncPg();try{const cs=getComputedStyle(R);["--rbg","--rink","--rmute","--rline","--rchip","--rbar","--f-sans"].forEach(v=>{const x=cs.getPropertyValue(v);if(x)tools.style.setProperty(v,x.trim())});tools.style.color=cs.getPropertyValue("--rink").trim()}catch(e){}if(!R._railObs){R._railObs=1;new MutationObserver(syncR).observe(R,{attributes:true,attributeFilter:["class","hidden","data-bg","data-ff"]})}};
  new MutationObserver(()=>{upd();syncR()}).observe(H,{attributes:true,attributeFilter:["class"]});addEventListener("resize",()=>{upd();syncR()});upd();syncR()}
 
+
+/* ---- one-time tip pointing at reader settings ---- */
+function rsTipClose(){const t=document.getElementById("rstip");if(t){t.classList.remove("show");setTimeout(()=>t.remove(),250)}document.removeEventListener("pointerdown",rsTipOut,true)}
+function rsTipOut(e){const t=document.getElementById("rstip");if(t&&!t.contains(e.target))rsTipClose()}
+function maybeRsTip(){try{st.ux=st.ux||{};if(st.ux.rsTip||RDR.hidden||document.hidden)return;
+ const c=typeof cloud==="function"?cloud():null;if(!c)return;if(c.user&&c.user()&&!window._rdOK)return;
+ const b=document.getElementById("raa");if(!b)return;const r=b.getBoundingClientRect();if(r.width<4||r.height<4||r.bottom<0||r.top>innerHeight)return;
+ const sh=$("sheet"),w=$("win");if((sh&&sh.classList.contains("show"))||(w&&w.classList.contains("show")))return;
+ st.ux.rsTip=Date.now();save9();
+ const t=document.createElement("div");t.id="rstip";t.className="rstip";t.setAttribute("role","dialog");
+ t.innerHTML=`<b>Make the reader yours</b><p>Tap <span class="rsa">Aa</span> to switch between scrolling and turning pages, change colors, text size and more.</p><div class="rsb"><button class="rsg" id="rstOk">Got it</button><button class="rss" id="rstGo">Show me</button></div><i class="rsarr"></i>`;
+ document.body.appendChild(t);
+ const W=Math.min(290,innerWidth-24),cx=r.left+r.width/2,below=r.top<innerHeight*.45;
+ const left=Math.max(12,Math.min(innerWidth-W-12,cx-W/2));t.style.width=W+"px";t.style.left=left+"px";
+ if(below)t.style.top=(r.bottom+12)+"px";else t.style.bottom=(innerHeight-r.top+12)+"px";
+ t.classList.add(below?"dn":"up");t.querySelector(".rsarr").style.left=(cx-left-8)+"px";
+ requestAnimationFrame(()=>t.classList.add("show"));b.classList.add("rspulse");setTimeout(()=>b.classList.remove("rspulse"),2600);
+ $("rstOk").onclick=rsTipClose;$("rstGo").onclick=()=>{rsTipClose();openRS()};
+ setTimeout(()=>document.addEventListener("pointerdown",rsTipOut,true),300);
+}catch(e){}}
 /* ---- one-time nudge when someone falls 3+ days behind ---- */
 function behindBy(){try{const df=diffDays();if(df<3||df>29)return 0;const done=new Set(st.d);let n=0;for(let i=0;i<df;i++)if(!done.has(i))n++;return n}catch(e){return 0}}
 function maybeNudge(){try{st.ux=st.ux||{};if(st.ux.nudge3)return;const n=behindBy();if(n<3)return;const c=cloud();if(!c||!c.user())return;
@@ -3439,7 +3472,7 @@ async function openReader(o){
  h+=endHTML();B.innerHTML=h;applyPartials(B);wireEnd();
  RDR.scrollTop=0;PG.i=0;layoutPages();
  if(o.v||o.resume){const r=o.v||o.resume;const el=$("v-"+r.replace(/\./g,"_"));if(el){if(PM())goPage(pageOf(el),false);else el.scrollIntoView({block:"start"});if(o.v&&!o.resume){el.classList.add("flash");setTimeout(()=>el.classList.remove("flash"),2200)}}}
- observeEnds();onRScroll();loadComm();
+ observeEnds();onRScroll();loadComm();setTimeout(maybeRsTip,1100);
  {const r0=RD.list[0]&&`${RD.list[0][0]}.${RD.list[0][1]}.1`;if(o.resume&&!o.v&&o.resume!==r0&&$("v-"+o.resume.replace(/\./g,"_")))setTimeout(()=>resumeToast(refLabel([o.resume]),o),500)}
  RD.spot=o.resume||o.v||null;if(o.resume||o.v){const tg=o.resume||o.v,me=RD;me._noSave=true;me._target=tg;const re=()=>{if(RD!==me||!me._noSave||RDR.hidden)return;const el=$("v-"+tg.replace(/\./g,"_"));if(!el)return;if(PM()){layoutPages();goPage(pageOf(el),false)}else el.scrollIntoView({block:"start"})};if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>setTimeout(re,40));[300,800,1500].forEach(t=>setTimeout(re,t))}else savePos(false);
  updBm();prefetchAll();
@@ -3844,7 +3877,7 @@ document.addEventListener("visibilitychange",()=>{if(document.hidden&&RD&&!RDR.h
 
 /* ---- reader text settings ---- */
 $("raa").onclick=openRS;
-function openRS(){park();const s=$("sheet");s.style.removeProperty("--c");s.style.removeProperty("--d");if(!st.rs.voice)st.rs.voice="rec";const r=st.rs,FS=[15,16,17,19,21,23,26];
+function openRS(){try{st.ux.rsTip=st.ux.rsTip||Date.now();save9();rsTipClose()}catch(e){}park();const s=$("sheet");s.style.removeProperty("--c");s.style.removeProperty("--d");if(!st.rs.voice)st.rs.voice="rec";const r=st.rs,FS=[15,16,17,19,21,23,26];
  const seg=(k,opts)=>`<div class="rseg" data-k="${k}">${opts.map(([v,l,x])=>`<button data-v="${v}" aria-pressed="${String(r[k])===String(v)}"${x?` style="${x}"`:""}>${l}</button>`).join("")}</div>`;
  s.innerHTML=`<div class="grab"></div><h2 id="shT">Reading view</h2>
   <p class="sec">Text size</p><div class="rfs"><button id="fsd" aria-label="Smaller text">A</button><div class="rfsb">${FS.map(f=>`<i class="${f<=r.fs?"on":""}"></i>`).join("")}</div><button id="fsu" aria-label="Bigger text">A</button></div>
@@ -3960,7 +3993,7 @@ window.NT9={get:()=>({hl:st.hl,rd:st.rd,pos:st.pos||null,posm:st.posm||{},rs:st.
   if(d.posm){st.posm=st.posm||{};Object.keys(d.posm).forEach(k=>{const a=st.posm[k],b=d.posm[k];if(b&&(!a||(+b.at||0)>(+a.at||0))){st.posm[k]=b;ch=true}})}
   if(d.rs&&(+d.rsu||0)>(+st.rsu||0)){st.rs=Object.assign({},st.rs,d.rs);st.rsu=+d.rsu;applyRS();ch=true}
   if(d.hlShare!=null&&(+d.rsu||0)>=(+st.rsu||0))st.hlShare=d.hlShare;
-  if(d.ux){st.ux.app=Math.max(st.ux.app||0,d.ux.app||0);st.ux.gl=Math.max(st.ux.gl||0,d.ux.gl||0)}
+  if(d.ux){Object.keys(d.ux).forEach(k=>{const v=d.ux[k];if(typeof v==="number")st.ux[k]=Math.max(+st.ux[k]||0,v);else if(v&&st.ux[k]==null)st.ux[k]=v})}window._rdOK=1;
   saveLocal();if(ch){if(view==="lib")renderLib();if(view==="home")renderDash()}}};
 
 /* ---- admin: reader stats ---- */
