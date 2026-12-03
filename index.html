@@ -1939,6 +1939,12 @@ html.rail .railst svg{width:20px;height:20px}
 @media (max-height:620px){html.rail .bnav{gap:6px!important}html.rail .bnav button{min-height:50px;padding:5px 2px!important;font-size:10.5px}html.rail .bnav .ctr .cb{width:44px;height:44px}html.rail .bnav .ctr .cb svg{width:22px!important;height:22px!important}.rtools{gap:8px!important}.rtools .rib{min-height:48px}html.rail .railst{gap:4px;bottom:calc(10px + env(safe-area-inset-bottom))}}
 .rimmfin{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom));z-index:6;width:auto!important;padding:0 26px!important;height:48px;box-shadow:0 8px 24px rgba(0,0,0,.18)}.rimmfin[hidden]{display:none}
 .toast9{max-width:calc(100vw - 32px);white-space:normal!important;text-align:center;box-sizing:border-box}
+html.rail .bnav button{letter-spacing:.03em!important;font-size:10.5px!important;white-space:nowrap}
+html.rail[data-skin=refined] .bnav button{font-size:10px!important;letter-spacing:.05em!important}
+.rtools .rtpg .rpb2{gap:3px}.rtools .rtpg button{width:30px;height:34px;border-radius:10px}
+.rtools .rtpg small{display:block;max-width:100%;padding:0 4px;text-align:center;font:600 10px/1.2 var(--f-sans,system-ui);color:var(--rmute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html.duofull{--ring:max(env(safe-area-inset-right,0px),62px)}@media (orientation:portrait){html.duofull{--ring:max(env(safe-area-inset-right,0px),74px)}}html.duofull .rdr.imm{border-right:var(--ring) solid var(--rbg,#fff)}
+.rdr .v:has(.dcap)>sup{display:none}
 </style></head><body>
 <div class="wrap">
  <header class="top">
@@ -3230,10 +3236,10 @@ setTimeout(()=>{if(!cloud()&&!st.owner){const o=$("onb");if(o&&!o.hidden&&!GATE)
  const CHL='<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>',CHR='<svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
  const bk=document.createElement("button");bk.className="rib rtb";bk.type="button";bk.dataset.l="Back";bk.setAttribute("aria-label","Back");bk.innerHTML=CHL;bk.onclick=()=>{const b=document.getElementById("rback");if(b)b.click()};
  const sp1=document.createElement("i");sp1.className="rtsp";const sp2=document.createElement("i");sp2.className="rtsp";
- const pg=document.createElement("div");pg.className="rtpg";pg.innerHTML=`<div class="rpb2"><button type="button" data-d="-1" aria-label="Previous page">${CHL}</button><button type="button" data-d="1" aria-label="Next page">${CHR}</button></div><span id="rtpgl"></span>`;
+ const pg=document.createElement("div");pg.className="rtpg";pg.innerHTML=`<div class="rpb2"><button type="button" data-d="-1" aria-label="Previous page">${CHL}</button><button type="button" data-d="1" aria-label="Next page">${CHR}</button></div><span id="rtpgl"></span><small id="rtpgc"></small>`;
  pg.querySelectorAll("button").forEach(b=>b.onclick=()=>{try{goPage(PG.i+(+b.dataset.d),true)}catch(e){}});
  tools.append(bk,sp1);const tail=()=>{tools.append(sp2,pg)};
- const syncPg=()=>{try{const l=document.getElementById("rtpgl");if(l)l.textContent=PG.n?`${PG.i+1} / ${PG.n}`:"";const [a,b]=pg.querySelectorAll("button");a.disabled=PG.i<=0;b.disabled=PG.i>=PG.n-1}catch(e){}};
+ const syncPg=()=>{try{const l=document.getElementById("rtpgl");if(l)l.textContent=PG.n?`${PG.i+1} / ${PG.n}`:"";const cc=document.getElementById("rtpgc"),src=document.getElementById("rpgt");if(cc&&src){const m=src.textContent.split(" · ");cc.textContent=m[1]||""}const [a,b]=pg.querySelectorAll("button");a.disabled=PG.i<=0;b.disabled=PG.i>=PG.n-1}catch(e){}};
  let po=null;const watchPg=()=>{const t=document.getElementById("rpgt");if(t&&!po){po=new MutationObserver(syncPg);po.observe(t,{childList:true,characterData:true,subtree:true})}};
  /* streak + count at the bottom of the menu column */
  const nav=document.querySelector(".bnav"),rs=document.createElement("div");rs.className="railst";if(nav)nav.appendChild(rs);
