@@ -1892,9 +1892,8 @@ html.duofull .socx{right:calc(12px + var(--cxr))}
 html.duofull .onb-top{padding-right:var(--cxr)}
 
 /* ===== Duo: navigation rail on the right, under the system clock and battery ===== */
-html.rail{--rail:80px;--railtop:96px;--cxr:0px}
-@media (orientation:portrait){html.rail{--railtop:164px}}
-@media (max-width:520px){html.rail{--rail:72px}}
+html.rail{--rail:76px;--railtop:96px;--cxr:0px}
+@media (orientation:portrait){html.rail{--railtop:164px;--rail:96px}}
 html.rail body{padding-right:var(--rail)}
 html.rail .bnav{left:auto!important;right:0!important;top:0!important;bottom:0!important;width:var(--rail);display:flex!important;flex-direction:column;justify-content:center;align-items:stretch;gap:14px;padding:var(--railtop) 6px calc(78px + env(safe-area-inset-bottom))!important;border-top:0!important;border-left:1px solid var(--line);box-shadow:none}
 [data-skin=star] html.rail .bnav,html.rail[data-skin=star] .bnav{border-left:1px solid rgba(255,255,255,.08)}
@@ -1943,8 +1942,12 @@ html.rail .bnav button{letter-spacing:.03em!important;font-size:10.5px!important
 html.rail[data-skin=refined] .bnav button{font-size:10px!important;letter-spacing:.05em!important}
 .rtools .rtpg .rpb2{gap:3px}.rtools .rtpg button{width:30px;height:34px;border-radius:10px}
 .rtools .rtpg small{display:block;max-width:100%;padding:0 4px;text-align:center;font:600 10px/1.2 var(--f-sans,system-ui);color:var(--rmute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-html.duofull{--ring:max(env(safe-area-inset-right,0px),62px)}@media (orientation:portrait){html.duofull{--ring:max(env(safe-area-inset-right,0px),74px)}}html.duofull .rdr.imm{border-right:var(--ring) solid var(--rbg,#fff)}
-.rdr .v:has(.dcap)>sup{display:none}
+html.duofull{--ring:max(env(safe-area-inset-right,0px),62px)}@media (orientation:portrait){html.duofull{--ring:max(env(safe-area-inset-right,0px),74px)}}
+html[data-skin=refined] .rdr .v:has(.dcap)>sup{display:none}
+.ringsp{float:right;shape-outside:margin-box}
+.ringpad{display:none}
+html.duofull .rdr.imm:not(.pages) .ringpad{display:block;position:fixed;right:10px;top:6px;width:56px;height:78px;border-radius:28px;background:var(--rbg,#fff);box-shadow:0 0 18px 12px var(--rbg,#fff);z-index:4;pointer-events:none}
+@media (orientation:portrait){html.duofull .rdr.imm:not(.pages) .ringpad{right:20px;top:72px;width:56px;height:86px}}
 </style></head><body>
 <div class="wrap">
  <header class="top">
@@ -2619,11 +2622,16 @@ function renderFam(){
  if(!c.user()){L.innerHTML=`<div class="fam-empty">Sign in to see everyone in the challenge and add yourself.<button class="btn" id="famjoin">Sign in or join</button></div>`;$("famjoin").onclick=()=>openAccount();$("famsum").textContent="Everyone reading together";return}
  const me=c.user().uid;let ms=c.list();if(st.share===false)ms=ms.filter(m=>m.id!==me);
  if(!ms.length){L.innerHTML=`<div class="fam-empty">No one is sharing their progress yet.</div>`;return}
- const rows=ms.map(m=>({m,s:memberStatus(m),k:memberStreak(m),rt:m.id===me?(diffDays()>=0&&done(curIdx())):readToday(m)})).sort((a,b)=>String(a.m.name||"").localeCompare(String(b.m.name||"")));
+ const FS=[["done","Most read"],["streak","Streak"],["active","Active"],["name","A–Z"]];let fs="done";try{const v=localStorage.getItem("nt30-famsort");if(FS.some(x=>x[0]===v))fs=v}catch(e){}
+ {let ch=$("famsort");if(!ch){ch=document.createElement("div");ch.id="famsort";ch.className="ffilt";ch.setAttribute("aria-label","Sort people");L.parentNode.insertBefore(ch,L)}
+  ch.innerHTML=FS.map(([k,t])=>`<button data-s="${k}" aria-pressed="${k===fs}">${t}</button>`).join("");ch.querySelectorAll("button").forEach(b=>b.onclick=()=>{try{localStorage.setItem("nt30-famsort",b.dataset.s)}catch(e){}renderFam()})}
+ const tms=v=>{if(!v)return 0;if(v.toMillis)return v.toMillis();const x=+new Date(v);return isNaN(x)?0:x};
+ const nmC=(a,b)=>String(a.m.name||"").localeCompare(String(b.m.name||""));
+ const rows=ms.map(m=>({m,s:memberStatus(m),k:m.id===me?streak():memberStreak(m),rt:m.id===me?readTodayMe():readToday(m),u:tms(m.updated)})).sort((a,b)=>fs==="name"?nmC(a,b):fs==="streak"?(b.k-a.k)||(b.s.read-a.s.read)||nmC(a,b):fs==="active"?(b.u-a.u)||nmC(a,b):(b.s.read-a.s.read)||(b.k-a.k)||nmC(a,b));
  const rt=rows.filter(r=>r.rt).length;
  $("famsum").textContent=`${rows.length} ${rows.length===1?"person":"people"} reading together${diffDays()>=0&&diffDays()<30?` · ${rt} read today`:""}`;
  L.innerHTML=rows.map(r=>{const nm=String(r.m.name||"Someone");
-  return `<div class="fm${r.m.id===me?" me":""}">${avatar(nm)}
+  return `<div class="fm${r.m.id===me?" me":""}" data-uid="${r.m.id}">${avatar(nm)}
   <div class="mid"><div class="nm">${esc(nm)}${badge(r.m.id)}${r.m.id===me?"<small>you</small>":""}</div><div class="pb"><i style="width:${(r.s.read/30*100).toFixed(1)}%"></i></div>
   <div class="meta">${r.s.read} of 30${r.k?` · <span class="fl">${FLAME}${r.k}</span>`:""}<span class="tags">${r.rt?`<span class="tg8 rt">Read today</span>`:""}${r.m.p==="ess"?`<span class="tg8">Essentials</span>`:""}</span></div></div><span class="st ${r.s.cls}">${r.s.t}</span></div>`}).join("");
 }
@@ -2659,7 +2667,7 @@ const pathName=p=>p==="ess"?"Essentials":"Full New Testament";
 function setPath(p){st.p=p==="ess"?"ess":"full";DAYS=st.p==="ess"?ESS:FULL;save();render();if(view==="home")renderDash()}
 const hlFor=i=>st.p==="ess"?(DAYS[i].h||""):(HL_FULL[i]||"");
 const isoLocal=s=>{try{return iso(new Date(s))}catch(e){return ""}};
-function readToday(m){const t=m.t||{},k=iso(today0());return Object.values(t).some(v=>isoLocal(v)===k)}
+function readToday(m){const t=m.t||{},k=iso(today0());return Object.values(t).some(v=>isoLocal(v)===k)||(Array.isArray(m.rdd)&&m.rdd.includes(k))}
 function readTodayAt(m){const t=m.t||{},k=iso(today0());let best=null;for(const v of Object.values(t))if(isoLocal(v)===k&&(!best||v<best))best=v;return best}
 function famOthers(){const c=cloud();if(!c||!c.user())return null;const me=c.user().uid;return c.list().filter(m=>m.id!==me)}
 
@@ -3246,7 +3254,7 @@ setTimeout(()=>{if(!cloud()&&!st.owner){const o=$("onb");if(o&&!o.hidden&&!GATE)
  const syncSt=()=>{const a=document.querySelector(".top .stat.fl svg"),b=document.querySelector(".top .stat.ck svg");rs.innerHTML=`<span class="rs" title="Day streak">${a?a.outerHTML:""}<b>${(document.getElementById("streak")||{}).textContent||0}</b></span><span class="rs" title="Milestones done">${b?b.outerHTML:""}<b>${(document.getElementById("cnt")||{}).textContent||0}</b></span>`};
  {const tp=document.querySelector(".top");if(tp)new MutationObserver(syncSt).observe(tp,{childList:true,characterData:true,subtree:true});syncSt()}
  /* the reader drops its top and bottom bars while the column is showing */
- const syncR=()=>{const R=document.getElementById("reader");if(!R)return;watchPg();const want=H.classList.contains("rail")&&!R.classList.contains("imm");if(R.classList.contains("railr")!==want){R.classList.toggle("railr",want);try{if(!R.hidden&&typeof relayoutKeep==="function")setTimeout(relayoutKeep,40)}catch(e){}}
+ const syncR=()=>{const R=document.getElementById("reader");if(!R)return;if(!R.querySelector(".ringpad"))R.insertAdjacentHTML("beforeend",'<i class="ringpad" aria-hidden="true"></i>');watchPg();const want=H.classList.contains("rail")&&!R.classList.contains("imm");if(R.classList.contains("railr")!==want){R.classList.toggle("railr",want);try{if(!R.hidden&&typeof relayoutKeep==="function")setTimeout(relayoutKeep,40)}catch(e){}}
   if(pg.parentNode!==tools)tail();else tools.appendChild(sp2),tools.appendChild(pg);syncPg();try{const cs=getComputedStyle(R);["--rbg","--rink","--rmute","--rline","--rchip","--rbar","--f-sans"].forEach(v=>{const x=cs.getPropertyValue(v);if(x)tools.style.setProperty(v,x.trim())});tools.style.color=cs.getPropertyValue("--rink").trim()}catch(e){}if(!R._railObs){R._railObs=1;new MutationObserver(syncR).observe(R,{attributes:true,attributeFilter:["class","hidden","data-bg","data-ff"]})}};
  new MutationObserver(()=>{upd();syncR()}).observe(H,{attributes:true,attributeFilter:["class"]});addEventListener("resize",()=>{upd();syncR()});upd();syncR()}
 
@@ -3957,7 +3965,7 @@ function layoutPages(){
  if(!pager){pager=document.createElement("div");pager.className="rpager";pager.innerHTML=`<button class="rpg" data-d="-1" aria-label="Previous page">${I9.back}</button><span id="rpgt"></span><button class="rpg" data-d="1" aria-label="Next page">${I9.next}</button>`;RDR.appendChild(pager);pager.querySelectorAll(".rpg").forEach(b=>b.onclick=()=>goPage(PG.i+(+b.dataset.d),true));gutter=document.createElement("i");gutter.className="rgutter";RDR.appendChild(gutter)}
  if(!on){RDR.style.removeProperty("--rtop");return}
  RDR.scrollTop=0;const top=RDR.querySelector(".rtop");RDR.style.setProperty("--rtop",RDR.classList.contains("imm")||RDR.classList.contains("railr")?"0px":top.offsetHeight+"px");
- const B=$("rbody");PG.step=B.clientWidth;void B.offsetHeight;fixHeads(B);PG.n=Math.max(1,Math.round(B.scrollWidth/PG.step));{const F=$("rfin");if(F&&PG.step){const x=F.getBoundingClientRect().left-B.getBoundingClientRect().left+B.scrollLeft;const fp=Math.floor((x+4)/PG.step)+(RDR.classList.contains("book")?1:1);if(fp>PG.n)PG.n=fp}}if(PG.i>=PG.n)PG.i=PG.n-1;B.scrollLeft=PG.i*PG.step;updPager();
+ const B=$("rbody");PG.step=B.clientWidth;void B.offsetHeight;fixHeads(B);ringWrap(B);PG.n=Math.max(1,Math.round(B.scrollWidth/PG.step));{const F=$("rfin");if(F&&PG.step){const x=F.getBoundingClientRect().left-B.getBoundingClientRect().left+B.scrollLeft;const fp=Math.floor((x+4)/PG.step)+(RDR.classList.contains("book")?1:1);if(fp>PG.n)PG.n=fp}}if(PG.i>=PG.n)PG.i=PG.n-1;B.scrollLeft=PG.i*PG.step;updPager();
 }
 
 /* ---- full screen reading: tuck away the header and footer ---- */
@@ -3974,6 +3982,20 @@ function layoutPages(){
 let ANCH=null;function anchorNow(){if(ANCH&&Date.now()<ANCH.until&&ANCH.r)return ANCH.r;if(RD&&RD.spot)return RD.spot;return RD&&RD._noSave&&RD._target?RD._target:firstVisible()}
 function relayoutKeep(){if(!PM()||RDR.hidden||innerWidth<200||innerHeight<200)return;const a=anchorNow();layoutPages();if(a){const el=$("v-"+a.replace(/\./g,"_"));if(el)goPage(pageOf(el),false)}}
 addEventListener("resize",()=>{if(!RDR.hidden){clearTimeout(relayoutKeep._t);relayoutKeep._t=setTimeout(()=>{const a=anchorNow();layoutPages();if(a&&PM()){const el=$("v-"+a.replace(/\./g,"_"));if(el)goPage(pageOf(el),false)}},150)}});
+/* Duo full screen: text flows around the clock and battery ring instead of under it */
+function ringBox(){return innerWidth>innerHeight?{r:18,t:14,w:40,h:62}:{r:28,t:80,w:40,h:70}}
+function ringWrap(B){B.querySelectorAll(".ringsp").forEach(x=>x.remove());
+ if(!RDR.classList.contains("imm")||!document.documentElement.classList.contains("duofull")||!PG.step)return;
+ const book=RDR.classList.contains("book"),colW=PG.step/(book?2:1),rb=ringBox(),ringL=innerWidth-rb.r-rb.w-10,ringB=rb.t+rb.h+8;
+ const blocks=()=>[...B.querySelectorAll(".rch>.rcht,.rch>.rsum,.v,.rfin")];
+ const br=B.getBoundingClientRect(),bl=br.left-B.scrollLeft,colOf=r=>Math.floor((r.left-bl+4)/colW);
+ let guard=0;for(let c=book?1:0;c<400&&guard<600;c+=book?2:1){guard++;
+  const n=Math.max(1,Math.round(B.scrollWidth/colW));if(c>=n)break;
+  for(const el of blocks()){const r=el.getClientRects()[0];if(!r||!r.width||colOf(r)!==c||r.top>=ringB)continue;
+   const pageStart=Math.floor(c*colW/PG.step)*PG.step,w=Math.round((r.right-bl-pageStart+br.left)-ringL),h=Math.round(ringB-r.top);
+   if(w<=4||h<=4)continue;const sp=document.createElement("i");sp.className="ringsp";sp.setAttribute("aria-hidden","true");sp.style.cssText=`float:right;width:${w}px;height:${h}px;display:block;pointer-events:none`;el.insertBefore(sp,el.firstChild)}}
+ for(let k=0;k<2;k++)B.querySelectorAll(".ringsp").forEach(sp=>{const r=sp.getBoundingClientRect(),h=Math.round(ringB-r.top);if(h>4)sp.style.height=h+"px";else sp.remove()})
+ clearTimeout(ringWrap._t);ringWrap._t=setTimeout(()=>{if(RDR.hidden||!RDR.classList.contains("imm"))return;const off=[...B.querySelectorAll(".ringsp")].some(sp=>{const r=sp.getBoundingClientRect();return r.left>=0&&r.left<innerWidth&&Math.abs(r.height-(ringB-r.top))>3});if(off&&typeof relayoutKeep==="function")relayoutKeep()},500)}
 /* keep each chapter heading on the same page as its first verse */
 function fixHeads(B){const secs=B.querySelectorAll(".rch");secs.forEach(x=>x.classList.remove("brk"));if(!secs.length)return;const pitch=PG.step/(RDR.classList.contains("book")?2:1);if(!pitch)return;
  for(const sec of secs){const h=sec.querySelector(".rcht"),v=sec.querySelector(".v");if(!h||!v)continue;const bl=B.getBoundingClientRect().left-B.scrollLeft,col=r=>Math.floor((r.left-bl+4)/pitch);const hr=h.getClientRects()[0],vr=v.getClientRects()[0];if(!hr||!vr)continue;if(col(vr)>col(hr))sec.classList.add("brk")}}
@@ -4233,9 +4255,8 @@ async function openPinPicker(){const refs=Object.keys(st.hl||{}).filter(r=>st.hl
  for(const el of s.querySelectorAll("[data-vt]")){try{const t=await verseText(el.dataset.vt);el.textContent=t.length>140?t.slice(0,140)+"…":t}catch(x){el.textContent=""}}}
 /* People tab rows open profiles */
 const _renderFam=renderFam;
-renderFam=function(){_renderFam();const c=cloud();if(!c||!c.user())return;const me=socMe();let ms=c.list();if(st.share===false)ms=ms.filter(m=>m.id!==me);
- ms=ms.slice().sort((a,b)=>String(a.name||"").localeCompare(String(b.name||"")));
- document.querySelectorAll("#famlist .fm").forEach((row,i)=>{const m=ms[i];if(!m)return;row.dataset.prof=m.id;row.setAttribute("role","button");row.tabIndex=0;row.onclick=()=>openProfile(m.id)})};
+renderFam=function(){_renderFam();const c=cloud();if(!c||!c.user())return;
+ document.querySelectorAll("#famlist .fm[data-uid]").forEach(row=>{const id=row.dataset.uid;row.dataset.prof=id;row.setAttribute("role","button");row.tabIndex=0;row.onclick=()=>openProfile(id)})};
 /* tapping a verse inside a social sheet opens the reader, so close the sheet first */
 document.addEventListener("click",e=>{const a=e.target.closest("[data-hlref]");if(a&&a.closest("#sheet.soc"))closeSheet()},true);
 /* keep an open post sheet in sync with feed updates */
