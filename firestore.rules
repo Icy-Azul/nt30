@@ -76,6 +76,11 @@ service cloud.firestore {
       allow read: if true;
     }
 
+    match /meta/keys {
+      allow read: if signedIn();
+      allow write: if isAdmin();
+    }
+
     match /meta/admin {
       allow read: if signedIn();
       allow write: if isAdmin() && request.resource.data.uid == request.auth.uid;

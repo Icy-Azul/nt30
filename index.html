@@ -1961,6 +1961,8 @@ html.duofull .rdr.imm:not(.pages) .ringpad{display:block;position:fixed;right:ca
 .rspulse{animation:rsP 1.3s ease 2}
 @keyframes rsP{0%,100%{box-shadow:0 0 0 0 rgba(60,153,238,0)}50%{box-shadow:0 0 0 6px rgba(60,153,238,.35)}}
 </style>
+<style>.trb .trx+.trx{margin-top:12px;padding-top:10px;border-top:1px solid var(--rline,rgba(0,0,0,.1))}.trb .trn{margin:0 0 3px!important;font-weight:700;opacity:.6;font-size:12px;letter-spacing:.02em}.trb .trt{font-family:var(--f-serif,Georgia,serif);font-size:17px;line-height:1.5}.trb .trt sup{font-size:.6em;opacity:.6;margin-right:2px}.trb .trno{opacity:.6;font-style:italic;font-size:14px}.trb .trtag{opacity:.55;font-size:.8em}.trb .trcp{margin-top:12px!important;font-size:11px!important;opacity:.55!important}.trb .trcp a{color:inherit}.trch button{padding:7px 4px}</style>
+<style>.rsel .rsc:not(.rdefb){gap:5px;overflow-x:auto;scrollbar-width:none}.rsel .rsc:not(.rdefb)::-webkit-scrollbar{display:none}.rsel .rsc .hcb{width:29px;height:29px}.rsel .rsc .rsa{min-width:42px;padding:2px 1px;flex:0 0 auto}</style>
 <style id="splcss">
 #spl{position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;background:linear-gradient(180deg,#3c99ee,#2273c7);transition:opacity .45s ease,transform .45s ease;perspective:700px}
 #spl.out{opacity:0;transform:scale(1.06);pointer-events:none}
@@ -3013,16 +3015,17 @@ function duoStyle(){try{const v=localStorage.getItem("nt30-duostyle");return v==
 function duoInfo(){let pr=document.getElementById("saprobe");if(!pr){pr=document.createElement("i");pr.id="saprobe";pr.style.cssText="position:fixed;top:0;left:0;width:0;height:0;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)";document.body.appendChild(pr)}
  const cs=getComputedStyle(pr),r=parseFloat(cs.paddingRight)||0,t=parseFloat(cs.paddingTop)||0,l=parseFloat(cs.paddingLeft)||0,land=innerWidth>innerHeight,sw=land?Math.max(screen.width,screen.height):Math.min(screen.width,screen.height);
  return{w:innerWidth,h:innerHeight,sw,r,t,l,fills:innerWidth>=sw-12}}
-function duoFullNow(){const v=duoStyle();if(v!=="auto")return v==="full";const d=duoInfo();return d.fills||d.r>0}
+function duoFullNow(){const v=duoStyle();if(v!=="auto")return v==="full";const d=duoInfo(),k="nt30-dfull-"+Math.min(screen.width,screen.height)+"x"+Math.max(screen.width,screen.height);if(d.fills||d.r>0){try{localStorage.setItem(k,"1")}catch(e){}return true}try{return localStorage.getItem(k)==="1"}catch(e){return false}}
 function applyDuoStyle(){const H=document.documentElement;H.classList.toggle("duofull",H.classList.contains("duo")&&duoFullNow());try{ringVars()}catch(e){}}
 addEventListener("resize",applyDuoStyle);
 function setDuo(v){try{localStorage.setItem("nt30-duo",v?"1":"0")}catch(e){}document.documentElement.classList.toggle("duo",!!v);applyDuoStyle();setTimeout(()=>{drawMaps();placeStar();if(view==="home")renderDash()},60)}
 document.documentElement.classList.toggle("duo",duoOn());applyDuoStyle();
+[150,500,1200,2500].forEach(t=>setTimeout(applyDuoStyle,t));addEventListener("pageshow",applyDuoStyle);addEventListener("orientationchange",()=>setTimeout(applyDuoStyle,300));document.addEventListener("visibilitychange",()=>{if(!document.hidden){applyDuoStyle();setTimeout(applyDuoStyle,400)}});if(window.visualViewport)visualViewport.addEventListener("resize",applyDuoStyle);
 /* ---------- no pinch zoom ---------- */
 ["gesturestart","gesturechange"].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
 document.addEventListener("touchmove",e=>{if(e.touches&&e.touches.length>1)e.preventDefault()},{passive:false});
 /* ---------- stay up to date ---------- */
-const BUILD="1796266896";
+const BUILD="1796450805";
 async function checkUpdate(){if(location.protocol!=="https:"||BUILD.startsWith("__"))return;try{const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});if(!r.ok)return;const v=String((await r.json()).v||"");
  if(v&&v!==BUILD){let tried="";try{tried=sessionStorage.getItem("nt30-upd")||""}catch(e){}if(tried===v)return;try{sessionStorage.setItem("nt30-upd",v)}catch(e){}save();setTimeout(()=>location.reload(),400)}}catch(e){}}
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")checkUpdate()});setTimeout(checkUpdate,1500);
@@ -3048,7 +3051,8 @@ const badge=uid=>{const c=cloud();return c&&uid&&c.adminUid&&c.adminUid()===uid?
 const amAdmin=()=>{const c=cloud();return !!(c&&c.user()&&c.amAdmin&&c.amAdmin())};
 function bars(rows,max){max=max||Math.max(1,...rows.map(r=>r[1]));return `<div class="abars">${rows.map(([l,v])=>`<div class="abar"><span class="al">${esc(String(l))}</span><span class="at"><i style="width:${(v/max*100).toFixed(1)}%"></i></span><b>${v}</b></div>`).join("")}</div>`}
 function cols(vals,labels){const max=Math.max(1,...vals);return `<div class="acols">${vals.map((v,i)=>`<div class="ac" title="${esc(labels[i])}: ${v}"><i style="height:${(v/max*100).toFixed(1)}%"></i><small>${esc(labels[i])}</small></div>`).join("")}</div>`}
-async function renderAdmin(){
+async function renderAdmin(){await renderAdmin0();const R=$("adminbody");if(!R||!amAdmin())return;const k=await cloud().esvKey().catch(()=>null);const d=document.createElement("div");d.className="card";d.style.marginTop="14px";d.innerHTML=`<h3 style="margin:0 0 6px">ESV API key</h3><p style="margin:0 0 8px;opacity:.7;font-size:14px">${k?"Set. Paste a new key to replace it.":"Not set yet. Paste the key from api.esv.org."}</p><div style="display:flex;gap:8px"><input id="esvk" type="text" autocomplete="off" placeholder="API key" style="flex:1;min-width:0;padding:10px 12px;border-radius:12px;border:1px solid rgba(0,0,0,.15);font:inherit"><button class="btn" id="esvks">Save</button></div>`;R.prepend(d);$("esvks").onclick=async()=>{const v=$("esvk").value.trim();if(!v)return;try{await cloud().setEsvKey(v);ESVK=null;$("esvk").value="";d.querySelector("p").textContent="Saved."}catch(e){d.querySelector("p").textContent="Couldn't save: "+e.message}}}
+async function renderAdmin0(){
  const R=$("adminbody");if(!R)return;
  if(!amAdmin()){R.innerHTML=`<div class="feed-empty">This page is only for the app's creator.</div>`;return}
  R.innerHTML=`<div class="feed-empty">Loading stats…</div>`;
@@ -3291,6 +3295,39 @@ setTimeout(()=>{if(!cloud()&&!st.owner){const o=$("onb");if(o&&!o.hidden&&!GATE)
  new MutationObserver(()=>{upd();syncR()}).observe(H,{attributes:true,attributeFilter:["class"]});addEventListener("resize",()=>{upd();syncR()});upd();syncR()}
 
 
+
+/* ---- alternate translations ---- */
+const TRI=`<svg viewBox="0 0 24 24"><path d="M4 6h10M4 10h7M10 18h10M13 14h7M17 4l3 3-3 3M7 20l-3-3 3-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const TRS=[{k:"kjv",n:"KJV",f:"King James Version"},{k:"esv",n:"ESV",f:"English Standard Version"},{k:"bsb",n:"BSB",f:"Berean Standard Bible"},{k:"web",n:"WEB",f:"World English Bible"}];
+const ESV_NOTE="Scripture quotations marked “ESV” are from the ESV® Bible (The Holy Bible, English Standard Version®), © 2001 by Crossway, a publishing ministry of Good News Publishers. Used by permission. All rights reserved.";
+function trOn(){try{const v=JSON.parse(localStorage.getItem("nt30-trs")||"null");if(Array.isArray(v)&&v.length)return v}catch(e){}return["esv","bsb"]}
+const TRC={};function trBook(k,s){const id=k+"/"+s;if(TRC[id])return TRC[id];return TRC[id]=fetch(`tr/${k}/${s}.json`).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).catch(e=>{delete TRC[id];throw e})}
+function esvCache(){try{return JSON.parse(localStorage.getItem("nt30-esvc")||"{}")}catch(e){return{}}}
+function esvSave(c){const ks=Object.keys(c);if(ks.length>400){ks.sort((a,b)=>c[a].a-c[b].a).slice(0,ks.length-400).forEach(k=>delete c[k])}try{localStorage.setItem("nt30-esvc",JSON.stringify(c))}catch(e){}}
+let ESVK=null;async function esvKey(){if(ESVK)return ESVK;const c=cloud();if(!c||!c.esvKey)return null;ESVK=await c.esvKey();return ESVK}
+async function esvVerses(refs){const c=esvCache(),out={},need=refs.filter(r=>!(c[r]&&c[r].t));refs.forEach(r=>{if(c[r]&&c[r].t){out[r]=c[r].t;c[r].a=Date.now()}});
+ if(need.length){const key=await esvKey();if(!key)throw new Error("nokey");if(!navigator.onLine)throw new Error("offline");
+  const by={};need.forEach(r=>{const p=refParts(r);const k=p.s+"."+p.c;(by[k]=by[k]||[]).push(p.v)});
+  for(const k of Object.keys(by)){const [s,ch]=k.split(".");const vs=by[k].sort((a,b)=>a-b);const q=`${BK[s].n} ${ch}:${vs[0]}-${vs[vs.length-1]}`;
+   const u="https://api.esv.org/v3/passage/text/?"+new URLSearchParams({q,"include-passage-references":"false","include-headings":"false","include-footnotes":"false","include-short-copyright":"false","include-selahs":"false","indent-paragraphs":"0","indent-poetry":"false","include-verse-numbers":"true"});
+   const r=await fetch(u,{headers:{Authorization:"Token "+key}});if(!r.ok)throw new Error("esv "+r.status);const d=await r.json();const txt=(d.passages||[]).join(" ");
+   const parts=txt.split(/\[(\d+)\]/);for(let i=1;i<parts.length;i+=2){const v=+parts[i];const t=parts[i+1].replace(/\s+/g," ").trim();const ref=`${s}.${ch}.${v}`;if(vs.includes(v)){out[ref]=t;c[ref]={t,a:Date.now()}}}}
+ }esvSave(c);return out}
+async function trVerses(k,refs){if(k==="esv")return esvVerses(refs);const out={};for(const r of refs){const p=refParts(r);const b=k==="kjv"?await loadBook(p.s):await trBook(k,p.s);const t=((b.c[p.c-1]||[])[p.v-1])||"";out[r]=k==="kjv"?plain(t):t}return out}
+function showTr(refs,back){const b=$("rsel");b.dataset.mode="def";refs=refs.slice(0,60);const on=trOn(),multi=refs.length>1;
+ const first=refParts(refs[0]),chq=`${BK[first.s].n}+${first.c}`;
+ b.innerHTML=`<div class="rsh"><b class="rdw">${esc(refLabel(refs))}</b><button class="rsx" id="rsx" aria-label="Close">${I9.x}</button></div>
+  <div class="rdtabs trch">${TRS.map(t=>`<button data-k="${t.k}" aria-pressed="${on.includes(t.k)}">${t.n}</button>`).join("")}</div>
+  <div class="rdef trb" id="rdbody">${TRS.filter(t=>on.includes(t.k)).map(t=>`<div class="trx" data-k="${t.k}"><small class="trn">${t.n} · ${t.f}</small><p class="trt">Loading…</p></div>`).join("")||`<p class="rdn">Pick a translation above.</p>`}
+  ${on.includes("esv")?`<small class="trcp">${ESV_NOTE} <a href="https://www.esv.org" target="_blank" rel="noopener">esv.org</a></small>`:""}</div>
+  <div class="rsc rdefb"><button class="rsa" id="rdback">${I9.back}<span>Back</span></button><a class="rsa" href="https://www.esv.org/${chq.replace(/ /g,"+")}/" target="_blank" rel="noopener">${DEFI}<span>Chapter in ESV</span></a></div>`;
+ b.classList.add("show");
+ $("rsx").onclick=()=>{b.dataset.mode="";b.classList.remove("show");try{getSelection().removeAllRanges()}catch(e){}TSEL=null};
+ $("rdback").onclick=back;
+ b.querySelectorAll(".trch button").forEach(x=>x.onclick=()=>{let v=trOn();v=v.includes(x.dataset.k)?v.filter(y=>y!==x.dataset.k):[...v,x.dataset.k];v=TRS.map(t=>t.k).filter(k=>v.includes(k));try{localStorage.setItem("nt30-trs",JSON.stringify(v.length?v:["kjv"]))}catch(e){}showTr(refs,back)});
+ b.querySelectorAll(".trx").forEach(async el=>{const k=el.dataset.k,p=el.querySelector(".trt");
+  try{const m=await trVerses(k,refs);p.innerHTML=refs.map(r=>{const t=m[r];const v=refParts(r).v;return `${multi?`<sup>${v}</sup>`:""}${t?esc(t):`<span class="trno">[Verse ${v} isn't in this translation. It's missing from the oldest manuscripts.]</span>`}`}).join(" ")+(k==="esv"?" <span class=\"trtag\">(ESV)</span>":"")}
+  catch(e){const m=String(e.message);p.innerHTML=`<span class="trno">${m==="nokey"?"ESV isn't set up yet.":m==="offline"?"ESV needs an internet connection.":"Couldn't load this translation. Try again in a moment."}</span>`}})}
 /* ---- one-time tip pointing at reader settings ---- */
 function rsTipClose(){const t=document.getElementById("rstip");if(t){t.classList.remove("show");setTimeout(()=>t.remove(),250)}document.removeEventListener("pointerdown",rsTipOut,true)}
 function rsTipOut(e){const t=document.getElementById("rstip");if(t&&!t.contains(e.target))rsTipClose()}
@@ -3553,10 +3590,10 @@ function showSel(){const b=$("rsel");b.dataset.mode="";if(!SEL.size){b.classList
  let cm="";if(st.rs.comm){const ns=refs.map(r=>commCount(r));const mx=Math.max(...ns);if(mx>0)cm=refs.length===1?`Highlighted by ${mx} ${mx===1?"other":"others"} in the community`:`Others in the community highlighted ${ns.filter(n=>n>0).length===refs.length?"these verses":"some of these verses"}`}
  b.innerHTML=`<div class="rsh"><b>${esc(refLabel(refs))}</b><button class="rsx" id="rsx" aria-label="Clear selection">${I9.x}</button></div>${cm?`<div class="rscm"><i></i>${esc(cm)}</div>`:""}
   <div class="rsc">${Object.keys(HC).map(k=>`<button class="hcb k${k}" data-c="${k}" aria-label="Highlight ${HC[k]}"></button>`).join("")}<span class="rsg"></span>
-  <button class="rsa" id="rscp">${I9.copy}<span>Copy</span></button><button class="rsa" id="rssh">${I9.send}<span>Share</span></button>${anyH?`<button class="rsa" id="rsrm">${I9.erase}<span>Remove</span></button>`:""}</div>`;
+  <button class="rsa" id="rstr">${TRI}<span>Versions</span></button><button class="rsa" id="rscp">${I9.copy}<span>Copy</span></button><button class="rsa" id="rssh">${I9.send}<span>Share</span></button>${anyH?`<button class="rsa" id="rsrm">${I9.erase}<span>Remove</span></button>`:""}</div>`;
  b.classList.add("show");
  b.querySelectorAll(".hcb").forEach(x=>x.onclick=()=>{setHl(refs,x.dataset.c);refs.forEach(r=>queueHlFeed(r,x.dataset.c));sfx("tap");clearSel()});
- $("rsx").onclick=clearSel;$("rscp").onclick=()=>copyRefs(refs);$("rssh").onclick=()=>shareRefs(refs);const rm=$("rsrm");if(rm)rm.onclick=()=>{setHl(refs,null);refs.forEach(r=>queueHlFeed(r,null));clearSel()}}
+ $("rsx").onclick=clearSel;$("rscp").onclick=()=>copyRefs(refs);$("rstr").onclick=()=>showTr(refs,showSel);$("rssh").onclick=()=>shareRefs(refs);const rm=$("rsrm");if(rm)rm.onclick=()=>{setHl(refs,null);refs.forEach(r=>queueHlFeed(r,null));clearSel()}}
 function setHl(refs,c){const now=Date.now(),chs=new Set();
  refs.forEach(r=>{st.hl[r]=c?{c,at:now}:{c:0,at:now};const e=$("v-"+r.replace(/\./g,"_"));if(e){paintV(e,[]);e.classList.remove("ky","kg","kb","kp");if(c){e.classList.add("k"+c);if(!reduceMo())e.animate([{filter:"brightness(1.25)"},{filter:"none"}],{duration:500})}}const p=refParts(r);chs.add(chKey(p.s,p.c))});
  save9();chs.forEach(k=>pushChl(k))}
@@ -3587,8 +3624,8 @@ document.addEventListener("selectionchange",()=>{clearTimeout(document._tsT);doc
 function showTSel(){const b=$("rsel");if(!TSEL)return;b.dataset.mode="";const refs=sortRefs([...new Set(TSEL.segs.map(x=>x.r))]),anyH=refs.some(r=>hcol(st.hl[r]));
  b.innerHTML=`<div class="rsh"><b>${esc(refLabel(refs))}</b><button class="rsx" id="rsx" aria-label="Clear selection">${I9.x}</button></div>
   <div class="rsc">${Object.keys(HC).map(k=>`<button class="hcb k${k}" data-c="${k}" aria-label="Highlight ${HC[k]}"></button>`).join("")}<span class="rsg"></span>
-  ${glossNorm(TSEL.text)&&glossNorm(TSEL.text).split(" ").length<=5?`<button class="rsa" id="rsdf">${DEFI}<span>Define</span></button>`:""}<button class="rsa" id="rscp">${I9.copy}<span>Copy</span></button><button class="rsa" id="rssh">${I9.send}<span>Share</span></button>${anyH?`<button class="rsa" id="rsrm">${I9.erase}<span>Remove</span></button>`:""}</div>`;
- b.classList.add("show");const keep=TSEL;{const d=$("rsdf");if(d)d.onclick=()=>showDef(keep.text,()=>{TSEL=keep;showTSel()},keep.segs[0])}
+  ${glossNorm(TSEL.text)&&glossNorm(TSEL.text).split(" ").length<=5?`<button class="rsa" id="rsdf">${DEFI}<span>Define</span></button>`:""}<button class="rsa" id="rstr">${TRI}<span>Versions</span></button><button class="rsa" id="rscp">${I9.copy}<span>Copy</span></button><button class="rsa" id="rssh">${I9.send}<span>Share</span></button>${anyH?`<button class="rsa" id="rsrm">${I9.erase}<span>Remove</span></button>`:""}</div>`;
+ b.classList.add("show");const keep=TSEL;{const d=$("rsdf");if(d)d.onclick=()=>showDef(keep.text,()=>{TSEL=keep;showTSel()},keep.segs[0])}{const t=$("rstr");if(t)t.onclick=()=>showTr(refs,()=>{TSEL=keep;showTSel()})}
  const done_=()=>{try{getSelection().removeAllRanges()}catch(e){}TSEL=null;tselAt=Date.now();b.classList.remove("show")};
  b.querySelectorAll(".hcb").forEach(x=>{x.onpointerdown=e=>e.preventDefault();x.onclick=()=>{applyTSel(keep,x.dataset.c);keep.segs.forEach(g=>queueHlFeed(g.r,x.dataset.c,g.piece));sfx("tap");done_()}});
  $("rsx").onclick=done_;$("rscp").onclick=()=>{copyRefs(refs,keep.text);done_()};$("rssh").onclick=()=>{done_();shareRefs(refs,keep.text,c=>applyTSel(keep,c))};
@@ -4388,7 +4425,7 @@ window.NTCloud={ready:true,user:()=>cur,list:()=>{const me=cur&&cur.uid;const g=
   try{await F.updateDoc(F.doc(db,"feed",id),{cc:F.increment(1),lc:F.serverTimestamp()})}catch(e){console.warn("[nt30] comment count",e)}},
  editComment:(id,cid,text)=>F.updateDoc(F.doc(db,"feed",id,"comments",cid),{text:String(text).slice(0,500),edited:true}),
  deleteComment:async(id,cid)=>{await F.deleteDoc(F.doc(db,"feed",id,"comments",cid));try{await F.updateDoc(F.doc(db,"feed",id),{cc:F.increment(-1)})}catch(e){console.warn("[nt30] comment count",e)}},
- vapidKey:async()=>{if(vapid)return vapid;try{const s=await F.getDoc(F.doc(db,"meta","public"));vapid=s.exists()?s.data().vapid:null}catch(e){}return vapid},
+ esvKey:async()=>{try{const s=await F.getDoc(F.doc(db,"meta","keys"));return s.exists()?s.data().esv||null:null}catch(e){return null}},setEsvKey:async(k)=>{await F.setDoc(F.doc(db,"meta","keys"),{esv:String(k||"").trim()},{merge:true})},vapidKey:async()=>{if(vapid)return vapid;try{const s=await F.getDoc(F.doc(db,"meta","public"));vapid=s.exists()?s.data().vapid:null}catch(e){}return vapid},
  setChl:(k,m)=>{if(!cur)return Promise.reject(new Error("signed out"));const d={_t:F.serverTimestamp()};d[cur.uid]=m?m:F.deleteField();return F.setDoc(F.doc(db,"chl",k),d,{mergeFields:[cur.uid,"_t"]})},
  getChl:async ks=>{const out={};await Promise.all(ks.map(async k=>{const counts={};try{const x=await F.getDoc(F.doc(db,"chl",k));if(x.exists()){const d=x.data();Object.keys(d).forEach(u=>{if(u==="_t"||(cur&&u===cur.uid)||!d[u]||typeof d[u]!=="object")return;Object.keys(d[u]).forEach(v=>counts[v]=(counts[v]||0)+1)})}}catch(e){}out[k]={at:Date.now(),counts}}));return out},
  weekTop:async()=>{const since=Date.now()-7*864e5;const qs=await F.getDocs(F.query(F.collection(db,"chl"),F.where("_t",">=",F.Timestamp.fromMillis(since))));const cnt={};qs.docs.forEach(x=>{const d=x.data();Object.keys(d).forEach(u=>{if(u==="_t"||!d[u]||typeof d[u]!=="object")return;Object.keys(d[u]).forEach(v=>{if(+d[u][v]>=since){const r=x.id+"."+v;cnt[r]=(cnt[r]||0)+1}})})});return Object.entries(cnt).filter(e=>e[1]>=2).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([r,n])=>({r,n}))},
