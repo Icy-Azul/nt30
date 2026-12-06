@@ -1963,6 +1963,7 @@ html.duofull .rdr.imm:not(.pages) .ringpad{display:block;position:fixed;right:ca
 </style>
 <style>.trb .trx+.trx{margin-top:12px;padding-top:10px;border-top:1px solid var(--rline,rgba(0,0,0,.1))}.trb .trn{margin:0 0 3px!important;font-weight:700;opacity:.6;font-size:12px;letter-spacing:.02em}.trb .trt{font-family:var(--f-serif,Georgia,serif);font-size:17px;line-height:1.5}.trb .trt sup{font-size:.6em;opacity:.6;margin-right:2px}.trb .trno{opacity:.6;font-style:italic;font-size:14px}.trb .trtag{opacity:.55;font-size:.8em}.trb .trcp{margin-top:12px!important;font-size:11px!important;opacity:.55!important}.trb .trcp a{color:inherit}.trch button{padding:7px 4px}</style>
 <style>.rsel .rsc:not(.rdefb){gap:4px;overflow-x:auto;scrollbar-width:none}.rsel .rsc:not(.rdefb)::-webkit-scrollbar{display:none}.rsel .rsc .hcb{width:27px;height:27px}.rsel .rsc .rsa{min-width:42px;padding:2px 1px;flex:0 0 auto}</style>
+<style>.upnx{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 96px);z-index:9500;display:flex;align-items:center;gap:8px;background:#1d2433;color:#fff;border-radius:18px;padding:12px 12px 12px 16px;box-shadow:0 12px 32px rgba(0,0,0,.3);font:500 14px/1.3 system-ui,-apple-system,sans-serif;opacity:0;transform:translateY(10px);transition:.25s ease;max-width:520px;margin:0 auto}.upnx.show{opacity:1;transform:none}.upnx span{flex:1;min-width:0}.upnx small{display:block;color:#c3cbe0;font-size:12px}.upnx b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.upnx button{border:0;border-radius:999px;padding:8px 12px;font:600 13px system-ui,-apple-system,sans-serif;flex:0 0 auto}.upnx .upgo{background:#fff;color:#1d2433}.upnx .upst{background:rgba(255,255,255,.14);color:#fff}.lpblk{text-align:center;margin:8px 0 0;font-weight:600;opacity:.85}</style>
 <style id="splcss">
 #spl{position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;background:linear-gradient(180deg,#3c99ee,#2273c7);transition:opacity .45s ease,transform .45s ease;perspective:700px}
 #spl.out{opacity:0;transform:scale(1.06);pointer-events:none}
@@ -3025,7 +3026,7 @@ document.documentElement.classList.toggle("duo",duoOn());applyDuoStyle();
 ["gesturestart","gesturechange"].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
 document.addEventListener("touchmove",e=>{if(e.touches&&e.touches.length>1)e.preventDefault()},{passive:false});
 /* ---------- stay up to date ---------- */
-const BUILD="1796452091";
+const BUILD="1796531449";
 async function checkUpdate(){if(location.protocol!=="https:"||BUILD.startsWith("__"))return;try{const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});if(!r.ok)return;const v=String((await r.json()).v||"");
  if(v&&v!==BUILD){let tried="";try{tried=sessionStorage.getItem("nt30-upd")||""}catch(e){}if(tried===v)return;try{sessionStorage.setItem("nt30-upd",v)}catch(e){}save();setTimeout(()=>location.reload(),400)}}catch(e){}}
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")checkUpdate()});setTimeout(checkUpdate,1500);
@@ -3773,7 +3774,7 @@ function audSeg(s,c){const a=AUD[s];return a?a.find(x=>c>=x[1]&&c<=x[2])||null:n
 function audSpan(s,c,seg,D){const [u,a,b]=seg;if(a===b)return [0,D];const bd=BND[u];if(bd){const x=bd.find(y=>y[0]===c),y=bd.find(z=>z[0]===c+1);const st0=c===a?0:x&&x[1],en=c===b?D:y&&y[2];if(st0!=null&&en!=null)return [st0,Math.min(en,D)]}const IN=12,OUT=6,body=Math.max(1,D-IN-OUT);let tot=0,pre=0;for(let k=a;k<=b;k++){const w=words(s,k)||1;if(k<c)pre+=w;tot+=w}
  const w=words(s,c)||1;return [c===a?0:IN+body*pre/tot,c===b?D:IN+body*(pre+w)/tot]}
 function audEl(){if(AU.el)return AU.el;const e=AU.el=new Audio();e.preload="auto";e.preservesPitch=true;
- e.addEventListener("timeupdate",audTick);e.addEventListener("ended",audEnded);e.addEventListener("playing",()=>{AU.loading=false;clearTimeout(AU.t);paintAud()});
+ e.addEventListener("timeupdate",audTick);e.addEventListener("ended",audEnded);e.addEventListener("playing",()=>{AU.loading=false;AU.blocked=false;e.muted=false;clearTimeout(AU.t);paintAud()});
  e.addEventListener("pause",()=>{paintAud();lpSave(true)});e.addEventListener("waiting",()=>{AU.loading=true;paintAud()});
  e.addEventListener("error",()=>{if(AU.on)audFail()});return e}
 function audQueue(startCh){const L=RD.mode==="day"?RD.list.slice():[[RD.s,RD.c]];const i=Math.max(0,L.findIndex(([s,c])=>chKey(s,c)===startCh));return {q:L,i}}
@@ -3785,23 +3786,45 @@ function audFromVerse(r){const p=refParts(r),k=chKey(p.s,p.c),i=AU.q.findIndex((
 function verseFrac(r){const p=refParts(r),ch=document.querySelector(`.rch[data-k="${p.s}.${p.c}"]`);if(!ch)return 0;let before=0,all=0;ch.querySelectorAll(".v").forEach(v=>{const n=(v.textContent||"").split(/\s+/).length;if(+v.dataset.r.split(".")[2]<p.v)before+=n;all+=n});return all?before/all:0}
 function audPlay(fromRef){const [s,c]=AU.q[AU.i]||[];if(!s){audStop();toast("Finished listening");return}
  const seg=audSeg(s,c);if(!seg){audToVoice();return}
- const e=audEl();AU.cur={s,c,seg};AU.loading=true;e.playbackRate=AU.rate;
- const go=()=>{const [a,b]=audSpan(s,c,seg,e.duration||seg[3]);let t=a;if(fromRef){const IN=seg[1]===seg[2]?12:0;t=Math.max(a,a+IN+(b-a-IN)*verseFrac(fromRef)-1.5)}
-  if(Math.abs(e.currentTime-t)>1)e.currentTime=t;const pr=e.play();if(pr&&pr.catch)pr.catch(err=>{if(err&&err.name==="NotAllowedError"){AU.loading=false;paintAud()}else audFail()})};
- if(e.src!==seg[0]){e.src=seg[0];e.addEventListener("loadedmetadata",go,{once:true});e.load()}else go();
- clearTimeout(AU.t);AU.t=setTimeout(()=>{if(AU.on&&AU.loading&&e.paused)audFail()},20000);
+ const e=audEl();AU.cur={s,c,seg};AU.loading=true;AU.blocked=false;e.playbackRate=AU.rate;
+ const want=()=>{const [a,b]=audSpan(s,c,seg,e.duration||seg[3]);let t=a;if(fromRef){const IN=seg[1]===seg[2]?12:0;t=Math.max(a,a+IN+(b-a-IN)*verseFrac(fromRef)-1.5)}return t};
+ const start=()=>{const pr=e.play();if(pr&&pr.catch)pr.catch(err=>{if(err&&err.name==="NotAllowedError")audBlocked();else if(!err||err.name!=="AbortError")audFail()})};
+ if(e.src!==seg[0]){const t0=want();if(t0>.5)e.muted=true;e.src=seg[0];start();
+  e.addEventListener("loadedmetadata",()=>{const t=want();if(t>.5&&Math.abs(e.currentTime-t)>1){e.currentTime=t;e.addEventListener("seeked",()=>{e.muted=false},{once:true});setTimeout(()=>{e.muted=false},1500)}else e.muted=false;e.playbackRate=AU.rate},{once:true})}
+ else{const t=want();if(Math.abs(e.currentTime-t)>1)e.currentTime=t;start()}
+ clearTimeout(AU.t);AU.t=setTimeout(()=>{if(AU.on&&AU.loading&&e.paused&&!AU.blocked)audFail()},20000);
  audFollow(s,c);audSession();paintAud()}
+/* iPhone can refuse to start the next recording while the app is in the background: try once more, then ask for a tap */
+function audBlocked(){AU.loading=false;AU.blocked=true;paintAud();try{navigator.mediaSession.playbackState="paused"}catch(e){}
+ const e=AU.el;if(!e||AU.blockRetry)return;AU.blockRetry=true;const again=()=>{setTimeout(()=>{AU.blockRetry=false},1000);if(!AU.on||!AU.blocked)return;const pr=e.play();if(pr&&pr.then)pr.then(()=>{AU.blocked=false;paintAud()}).catch(()=>{})};
+ if(e.readyState>=3)setTimeout(again,400);else e.addEventListener("canplay",again,{once:true})}
 function audFollow(s,c){if(AU.src!=="reader")return;const el=document.querySelector(`.rch[data-k="${s}.${c}"]`);if(!el)return;if(PM()){const pg=pageOf(el);if(pg!==PG.i)goPage(pg,true)}else{const r=el.getBoundingClientRect();if(r.top>innerHeight*.6||r.bottom<80)el.scrollIntoView({block:"start",behavior:reduceMo()?"auto":"smooth"})}}
 function audTick(){if(!AU.on||!AU.cur)return;const e=AU.el,{s,c,seg}=AU.cur;if(AU.loading&&!e.paused&&e.readyState>=3){AU.loading=false;clearTimeout(AU.t);paintAud()}audBar();audPreload();if(AU.src==="lp"){lpTick();lpSave()}if(seg[1]===seg[2]||c===seg[2])return;
  const [,b]=audSpan(s,c,seg,e.duration||seg[3]);if(e.currentTime<b)return;
  markCh(chKey(s,c));const nx=AU.q[AU.i+1];if(nx&&nx[0]===s&&nx[1]===c+1){AU.i++;AU.cur={s,c:c+1,seg};audFollow(s,c+1);audSession();paintAud()}else{AU.i++;audPlay()}}
 function audEnded(){if(!AU.on||!AU.cur)return;const {s,c}=AU.cur;markCh(chKey(s,c));AU.i++;
  if(AU.i<AU.q.length){audPlay();return}
- if(AU.src==="lp"){lpFinished();return}
+ if(AU.src==="lp"){const nd=AU.day+1;if(nd<DAYS.length&&autoNext()){completeQuiet(AU.day);upNext(nd,()=>lpGoDay(nd),lpFinished);return}lpFinished();return}
+ if(RD&&RD.mode==="day"&&autoNext()&&RD.i+1<DAYS.length){const nd=RD.i+1;completeQuiet(RD.i);upNext(nd,()=>{Promise.resolve(openReader({mode:"day",i:nd,keepAudio:true})).then(()=>{if(!AU.on)return;AU.q=RD.list.slice();AU.i=0;audPlay()})},()=>{audStop();toast("Finished listening")});return}
  if(RD&&RD.mode==="ch"){const ix=BKS.indexOf(s),b=BK[s];const nx=c<b.c?[s,c+1]:ix<BKS.length-1?[BKS[ix+1],1]:null;
   if(nx){Promise.resolve(openReader({mode:"ch",s:nx[0],c:nx[1],keepAudio:true})).then(()=>{if(!AU.on)return;AU.q=[nx];AU.i=0;audPlay()});return}}
  audStop();toast("Finished listening")}
 function listenDay(di){lpStart(di)}
+/* ---- keep listening into the next milestone ---- */
+function autoNext(){try{return localStorage.getItem("nt30-autonext")!=="0"}catch(e){return true}}
+function completeQuiet(i){if(i<0||!DAYS[i]||st.d.includes(i))return;if(planActive()&&missed().includes(i)){const k=iso(today0());st.plan.log=st.plan.log||{};st.plan.log[k]=[...(st.plan.log[k]||[]),i]}
+ st.d=[...new Set([...st.d,i])];dayCh(i).forEach(([bs,bc])=>{const k=bs+"."+bc;if(!st.rd[k])st.rd[k]=Date.now()});st.t=st.t||{};st.t[i]=new Date().toISOString();save();
+ try{if(view==="home")renderDash();else render()}catch(e){}const c=cloud();if(c&&c.user())c.postDone(i,st.p,DAYS[i].t,st.d.length>=30)}
+function lpGoDay(nd){AU.day=nd;AU.q=dayCh(nd);AU.i=0;AU.fin=false;AU.err=false;lpSave(true);audPlay();lpPaint(true)}
+function upNext(nd,go,stop){const old=$("upnx");if(old)old.remove();
+ if(document.hidden){go();return}
+ let n=5;const d=document.createElement("div");d.id="upnx";d.className="upnx";
+ const paint=()=>{d.innerHTML=`<span><small>Milestone ${nd} done. Up next</small><b>Milestone ${nd+1} · ${esc(DAYS[nd].t)}</b></span><button class="upgo" id="upgo">Play now</button><button class="upst" id="upst">Stop · ${n}</button>`;$("upgo").onclick=()=>fin(go);$("upst").onclick=()=>fin(stop)};
+ const fin=f=>{clearInterval(tm);d.remove();document.removeEventListener("visibilitychange",vis);f()};
+ const vis=()=>{if(document.hidden)fin(go)};document.addEventListener("visibilitychange",vis);
+ document.body.appendChild(d);paint();requestAnimationFrame(()=>d.classList.add("show"));
+ const tm=setInterval(()=>{n--;if(n<=0)fin(go);else paint()},1000)}
+
 
 /* ===== Listen player: audiobook style, one day at a time ===== */
 const LPK="nt30-listen";
@@ -3853,7 +3876,7 @@ function lpPaint(full){const o=$("lp");lpMiniPaint();if(!o||o.hidden)return;cons
   <div class="lpnow"><h2>${esc(chName(s,c))}</h2><p>${sg?"Read by "+esc(sg[4]):""}${L.length>1?` · Chapter ${ix+1} of ${L.length}`:""}</p></div>
   ${AU.err?`<p class="lperr">Couldn't load this recording. Check your connection.<button class="link" id="lpre">Try again</button></p>`:""}
   <div class="lpsk"><input type="range" id="lpsk" min="0" max="1000" value="${Math.round(Math.max(0,Math.min(1,(t-a)/Math.max(1,b-a)))*1000)}" aria-label="Seek"><div class="lptm"><span id="lpt1">${fmtT(t-a)}</span><span id="lpt2">-${fmtT(b-t)}</span></div></div>
-  <div class="lpct"><button class="lpib" id="lppv" aria-label="Previous chapter">${LPI.prev}</button><button class="lpib" id="lpbk" aria-label="Back 15 seconds">${LPI.b15}</button><button class="lpplay" id="lppp" aria-label="${paused?"Play":"Pause"}">${AU.loading&&!paused?`<i class="lpspin"></i>`:paused?LPI.play:LPI.pause}</button><button class="lpib" id="lpfw" aria-label="Forward 30 seconds">${LPI.f30}</button><button class="lpib" id="lpnx" aria-label="Next chapter"${ix>=L.length-1?" disabled":""}>${LPI.next}</button></div>
+  <div class="lpct"><button class="lpib" id="lppv" aria-label="Previous chapter">${LPI.prev}</button><button class="lpib" id="lpbk" aria-label="Back 15 seconds">${LPI.b15}</button><button class="lpplay" id="lppp" aria-label="${paused?"Play":"Pause"}">${AU.loading&&!paused?`<i class="lpspin"></i>`:paused?LPI.play:LPI.pause}</button><button class="lpib" id="lpfw" aria-label="Forward 30 seconds">${LPI.f30}</button><button class="lpib" id="lpnx" aria-label="Next chapter"${ix>=L.length-1?" disabled":""}>${LPI.next}</button></div>${AU.blocked?`<p class="lpblk">Tap play to continue</p>`:""}
   <div class="lpex"><button class="lppill" id="lpsp">${AU.rate===1?"1x":AU.rate+"x"} speed</button><button class="lppill" id="lprd">Read along</button></div>
   <p class="lpsec">Today's chapters</p><div class="lptrs">${tracks}</div>
   <p class="lpcred">Recordings by LibriVox volunteers, public domain.</p></div>`;
@@ -3904,7 +3927,7 @@ function audSession(){if(!("mediaSession" in navigator)||!AU.cur)return;const {s
 function audBar(){const b=document.querySelector("#rplay .rpbar b");if(!b||!AU.cur)return;const e=AU.el,{s,c,seg}=AU.cur;const [a,z]=audSpan(s,c,seg,e.duration||seg[3]);b.style.width=Math.max(0,Math.min(100,(e.currentTime-a)/Math.max(1,z-a)*100))+"%"}
 function audPreload(){const e=AU.el,nx=AU.q[AU.i+1];if(!nx||!AU.cur||!isFinite(e.duration)||e.duration-e.currentTime>45)return;const sg=audSeg(nx[0],nx[1]);if(!sg||sg[0]===AU.cur.seg[0]||AU.pre===sg[0])return;AU.pre=sg[0];try{const x=new Audio();x.preload="auto";x.muted=true;x.src=sg[0];AU.preEl=x}catch(err){}}
 function paintAud(){if(AU.src==="lp"){lpPaint();return}const p=$("rplay");if(!AU.on){if(!LSN.on)p.classList.remove("show");return}const e=AU.el,cur=AU.cur;const paused=!e||e.paused;
- p.innerHTML=`<span class="rpi">${I9.ear}</span><span class="rpt"><small>${AU.loading&&!paused?"Loading…":cur?"Read by "+esc(cur.seg[4]):"Listening"}</small><b>${cur?esc(chName(cur.s,cur.c)):""}</b></span><button class="rpbtn" id="rpsp" aria-label="Speed">${AU.rate===1?"1x":AU.rate+"x"}</button><button class="rpbtn rpb15" id="rpbk" aria-label="Back 15 seconds"><svg viewBox="0 0 24 24"><path d="M4.5 12a7.5 7.5 0 107.5-7.5H8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M10 1.8L7.2 4.5 10 7.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><text x="12" y="15.6" text-anchor="middle" font-size="7.5" font-weight="800" font-family="sans-serif" fill="currentColor">15</text></svg></button><button class="rpbtn" id="rppp" aria-label="${paused?"Play":"Pause"}">${paused?I9.play:I9.pause}</button><button class="rpbtn" id="rpst" aria-label="Stop">${I9.stop}</button><span class="rpbar" id="rpbar" aria-label="Seek"><i><b></b></i></span>`;
+ p.innerHTML=`<span class="rpi">${I9.ear}</span><span class="rpt"><small>${AU.blocked?"Tap play to continue":AU.loading&&!paused?"Loading…":cur?"Read by "+esc(cur.seg[4]):"Listening"}</small><b>${cur?esc(chName(cur.s,cur.c)):""}</b></span><button class="rpbtn" id="rpsp" aria-label="Speed">${AU.rate===1?"1x":AU.rate+"x"}</button><button class="rpbtn rpb15" id="rpbk" aria-label="Back 15 seconds"><svg viewBox="0 0 24 24"><path d="M4.5 12a7.5 7.5 0 107.5-7.5H8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M10 1.8L7.2 4.5 10 7.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><text x="12" y="15.6" text-anchor="middle" font-size="7.5" font-weight="800" font-family="sans-serif" fill="currentColor">15</text></svg></button><button class="rpbtn" id="rppp" aria-label="${paused?"Play":"Pause"}">${paused?I9.play:I9.pause}</button><button class="rpbtn" id="rpst" aria-label="Stop">${I9.stop}</button><span class="rpbar" id="rpbar" aria-label="Seek"><i><b></b></i></span>`;
  p.classList.add("show");audBar();
  $("rpbk").onclick=()=>{if(e)e.currentTime=Math.max(0,e.currentTime-15)};
  $("rpbar").onclick=ev=>{if(!e||!AU.cur)return;const r=$("rpbar").querySelector("i").getBoundingClientRect();const f=Math.max(0,Math.min(1,(ev.clientX-r.left)/r.width));const {s,c,seg}=AU.cur;const [a,z]=audSpan(s,c,seg,e.duration||seg[3]);e.currentTime=a+(z-a)*f};
