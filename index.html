@@ -1037,9 +1037,9 @@ details.exp summary:after{font-size:20px}
 html.duo .wrap{max-width:1060px;padding:0 24px 70px}
 html.duo .top{margin:0 -24px;padding:10px 24px}
 html.duo .hero{min-height:0}
-html.duo #dash{display:block;columns:2;column-gap:16px}
+#dash>.dcol{display:contents}html.duo #dash{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:16px;row-gap:0;align-items:start}html.duo #dash>.dcol{display:flex;flex-direction:column;min-width:0}html.duo #dash>.dcol>*{margin:0 0 14px!important}
 html.duo #dash>*{break-inside:avoid;margin:0 0 14px!important;display:block}
-html.duo #dash>.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-span:all;margin-top:4px!important}
+html.duo #dash>.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-column:1/-1;margin-top:4px!important}
 html.duo #vpath{max-width:540px;margin:0 auto}
 html.duo #vpath .ubody{margin-left:0;margin-right:0}
 html.duo #famlist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}
@@ -2767,7 +2767,7 @@ let idleTalk=0;setInterval(()=>{if(document.hidden||view!=="home")return;if(++id
 
 /* ---------- views ---------- */
 const VIEWS=["home","lib","path","feed","fam","help","recap","admin"];
-function stagger(el){if(reduceMo())return;let k=0;el.querySelectorAll(":scope > .card, :scope > #dash > *, :scope .tiles > *, :scope #famlist > *, :scope #feedlist > *:nth-child(-n+8)").forEach(n=>{if(k>12)return;n.animate([{opacity:0,transform:"translateY(14px) scale(.98)"},{opacity:1,transform:"none"}],{duration:420,delay:k*45,easing:"cubic-bezier(.2,.9,.3,1)",fill:"backwards"});k++})}
+function stagger(el){if(reduceMo())return;let k=0;el.querySelectorAll(":scope > .card, :scope > #dash > *:not(.dcol), :scope > #dash > .dcol > *, :scope .tiles > *, :scope #famlist > *, :scope #feedlist > *:nth-child(-n+8)").forEach(n=>{if(k>12)return;n.animate([{opacity:0,transform:"translateY(14px) scale(.98)"},{opacity:1,transform:"none"}],{duration:420,delay:k*45,easing:"cubic-bezier(.2,.9,.3,1)",fill:"backwards"});k++})}
 function setView(v,instant){
  if(!VIEWS.includes(v))v="home";
  const prev=view,from=$("v"+prev),to=$("v"+v);
@@ -2817,7 +2817,7 @@ function renderDash(){
  const canP=pushOK()&&(!isIOS()||standalone()),askN=c&&c.user()&&!st.nt.on&&!st.ntNo;
  const ncard=askN?`<div class="card dc ncard"><div class="lbl">${ICON.bell} Reminders are off</div><div class="ft">${canP?"Turn on a daily reminder so you don't miss a day.":"Add this app to your Home Screen and open it from there to turn on reminders."}</div>
   <div class="acts" style="margin-top:10px">${canP?`<button class="mini go" id="dnon">Turn on reminders</button>`:`<button class="mini go" id="dnhow">Show me how</button>`}<button class="mini" id="dnno">Not now</button></div><p class="nmsg" id="dnm"></p></div>`:"";
- D.innerHTML=`<div class="card dc today">${today}</div>${contCard("home")}${ncard}${me}${votdCard()}${fam}${feed}${tiles}`;
+ D.innerHTML=`<div class="dcol"><div class="card dc today">${today}</div>${contCard("home")}${ncard}${me}${votdCard()}</div><div class="dcol">${fam}${feed}</div>${tiles}`;
  const on=(id,f)=>{const e=$(id);if(e)e.onclick=f};
  on("dgo",()=>{if(n>=30){setView("recap");return}const di=next;openReader({mode:"day",i:di,resume:resumeFor(di)})});on("dgl",()=>openSheet(next));on("dlisten",()=>{if(typeof listenDay!=="function")return;listenDay(next)});on("homecont",resumePos);on("dvotd",()=>{const r=R9.votd[votdIdx()],p=refParts(r);openReader({mode:"ch",s:p.s,c:p.c,v:r})});
  on("dnon",async()=>{const m=await enablePush().catch(()=>"Couldn't turn on reminders right now.");if(m)$("dnm").textContent=m;else{renderDash();say("Reminders are on! I'll nudge you if you haven't read yet.")}});
@@ -2967,7 +2967,7 @@ function renderPrefs(){
    :`<button class="sx-r" id="ton" type="button"${canPush||!isIOS()?"":" disabled"}><span class="sx-l">Turn on notifications</span><i class="sx-ch" aria-hidden="true"></i></button>`,
    st.nt.on?"":canPush||!isIOS()?"Get a daily reminder and see when others read.":"Add this app to your Home Screen and open it from there to turn on notifications.")}
   <p class="sx-f" id="tmsg"></p>
-  ${g("Appearance",row("sxthemer","Theme",th)+tgl("tsnd",st.snd,"Sound effects","Little chimes when you finish")+tgl("tduo",duoOn(),"iPhone Duo layout","Two columns on the unfolded screen. This phone only.").replace("<b>iPhone Duo layout</b>",'<b>iPhone Duo layout<span class="expb">Beta</span></b>')+(duoOn()?`<label class="tg sx-sel"><div><b>Duo screen style</b><small>${duoStyle()==="auto"?(duoFullNow()?"Detected: full screen":"Detected: side bar"):"Match your iOS version"}${(()=>{const d=duoInfo();return `<br><span style="opacity:.7">Screen ${d.sw} · app ${d.w}×${d.h} · edges ${d.t}/${d.r}/${d.l}</span>`})()}</small></div><select id="tduostyle"><option value="auto"${duoStyle()==="auto"?" selected":""}>Automatic</option><option value="full"${duoStyle()==="full"?" selected":""}>Full screen (iOS 27.3)</option><option value="classic"${duoStyle()==="classic"?" selected":""}>Side bar (iOS 27.2 and earlier)</option></select></label>`:""))}
+  ${g("Appearance",row("sxthemer","Theme",th)+tgl("tsnd",st.snd,"Sound effects","Little chimes when you finish")+tgl("tduo",duoOn(),"iPhone Duo layout","Two columns on the unfolded screen. This phone only.").replace("<b>iPhone Duo layout</b>",'<b>iPhone Duo layout<span class="expb">Beta</span></b>')+(duoOn()?`<label class="tg sx-sel"><div><b>Duo screen style</b><small>${duoStyle()==="auto"?(duoFullNow()?"Detected: full screen":"Detected: side bar"):"Match your iOS version"}${(()=>{const d=duoInfo();return `<br><span style="opacity:.7">Screen ${d.sw} · app ${d.w}×${d.h} · edges ${d.t}/${d.r}/${d.l}<br>${scrDiag()}</span>`})()}</small></div><select id="tduostyle"><option value="auto"${duoStyle()==="auto"?" selected":""}>Automatic</option><option value="full"${duoStyle()==="full"?" selected":""}>Full screen (iOS 27.3)</option><option value="classic"${duoStyle()==="classic"?" selected":""}>Side bar (iOS 27.2 and earlier)</option></select></label>`:""))}
   ${g("Help",row("sxhome","Add to Home Screen")+row("sxtour","Welcome tour")+row("sxbk","Back up & restore"))}
   ${g("",row("sxreset","Start over",null,"sx-red"))}`;
  const on=(id,f)=>{const e=$(id);if(e)e.onclick=f};
@@ -3026,7 +3026,7 @@ document.documentElement.classList.toggle("duo",duoOn());applyDuoStyle();
 ["gesturestart","gesturechange"].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
 document.addEventListener("touchmove",e=>{if(e.touches&&e.touches.length>1)e.preventDefault()},{passive:false});
 /* ---------- stay up to date ---------- */
-const BUILD="1796532166";
+const BUILD="1796532439";
 async function checkUpdate(){if(location.protocol!=="https:"||BUILD.startsWith("__"))return;try{const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});if(!r.ok)return;const v=String((await r.json()).v||"");
  if(v&&v!==BUILD){let tried="";try{tried=sessionStorage.getItem("nt30-upd")||""}catch(e){}if(tried===v)return;try{sessionStorage.setItem("nt30-upd",v)}catch(e){}save();setTimeout(()=>location.reload(),400)}}catch(e){}}
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")checkUpdate()});setTimeout(checkUpdate,1500);
@@ -4106,6 +4106,7 @@ function relayoutKeep(){if(!PM()||RDR.hidden||innerWidth<200||innerHeight<200)re
 addEventListener("resize",()=>{if(!RDR.hidden){clearTimeout(relayoutKeep._t);relayoutKeep._t=setTimeout(()=>{const a=anchorNow();layoutPages();if(a&&PM()){const el=$("v-"+a.replace(/\./g,"_"));if(el)goPage(pageOf(el),false)}},150)}});
 /* Duo full screen: text flows around the clock and battery ring instead of under it */
 function ringBox(){const W=innerWidth,H=innerHeight;return W>H?{r:.0261*W,t:.0372*H,w:.0479*W,h:.1146*H}:{r:.0529*W,t:.1205*H,w:.0973*W,h:.1057*H}}
+function scrDiag(){try{const vv=window.visualViewport,H=document.documentElement,b=document.body.getBoundingClientRect();const sat=getComputedStyle(H).getPropertyValue("--sat").trim()||"-";return `Top check: inner ${innerWidth}×${innerHeight} · screen ${screen.width}×${screen.height} · vv ${vv?Math.round(vv.height)+"/"+Math.round(vv.offsetTop):"-"} · y ${Math.round(scrollY)} · body ${Math.round(b.top)} · sat ${sat} · v${BUILD.slice(-4)}`}catch(e){return ""}}
 function ringVars(){const H=document.documentElement;if(!H.classList.contains("duofull")){["--rail","--railtop","--rgr","--rgt","--rgw","--rgh"].forEach(v=>H.style.removeProperty(v));return}
  const b=ringBox(),land=innerWidth>innerHeight,cx=b.r+b.w/2;H.style.setProperty("--rail",Math.round(cx*2)+"px");H.style.setProperty("--railtop",Math.round(b.t+b.h+(land?14:18))+"px");
  H.style.setProperty("--rgr",Math.round(b.r)+"px");H.style.setProperty("--rgt",Math.round(b.t)+"px");H.style.setProperty("--rgw",Math.round(b.w)+"px");H.style.setProperty("--rgh",Math.round(b.h)+"px")}
