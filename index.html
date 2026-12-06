@@ -500,7 +500,7 @@ body{padding-bottom:calc(74px + env(safe-area-inset-bottom))}
 [data-skin=refined] .fm .pb i{background:#8f2f2f}
 /* ===== onboarding ===== */
 .onb{position:fixed;inset:0;z-index:50;background:var(--bg);overflow-y:auto;-webkit-overflow-scrolling:touch}
-.onb-in{max-width:480px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;padding:calc(18px + env(safe-area-inset-top)) 20px calc(20px + env(safe-area-inset-bottom))}
+.onb-in{max-width:480px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;padding:calc(18px + var(--sat,env(safe-area-inset-top))) 20px calc(20px + env(safe-area-inset-bottom))}
 .onb-top{display:flex;align-items:center;gap:10px}
 .onb-dots{flex:1;display:flex;gap:6px}
 .onb-dots i{flex:1;height:7px;border-radius:99px;background:var(--gray)}
@@ -1173,7 +1173,7 @@ html.rdopen,html.rdopen body{overflow:hidden}
 .rdr[data-bg=night]{color-scheme:dark;--rbg:#121417;--rink:#dedad2;--rmute:#80838b;--rline:#24272c;--rred:#ff8a7e;--rbar:rgba(18,20,23,.9);--racc:#8ab4ff;--rchip:#1d2025;
  --hy:rgba(255,212,0,.26);--hg:rgba(72,199,116,.26);--hb:rgba(64,150,255,.28);--hp:rgba(255,105,170,.26);--rcm:rgba(200,200,210,.45)}
 .rdr[data-ff=sans]{font-family:var(--f-sans)}.rdr[data-ff=easy]{font-family:var(--f-easy)}
-.rtop{position:sticky;top:0;z-index:3;display:flex;align-items:center;gap:6px;padding:calc(8px + env(safe-area-inset-top)) 10px 8px;background:var(--rbar);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);font-family:var(--f-sans);transition:box-shadow .2s}
+.rtop{position:sticky;top:0;z-index:3;display:flex;align-items:center;gap:6px;padding:calc(8px + var(--sat,env(safe-area-inset-top))) 10px 8px;background:var(--rbar);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);font-family:var(--f-sans);transition:box-shadow .2s}
 .rdr.scrolled .rtop{box-shadow:0 1px 0 var(--rline)}
 .rib{flex:0 0 auto;width:44px;height:44px;border:0;background:none;color:var(--rink);border-radius:12px;display:grid;place-items:center;cursor:pointer}
 .rib:active{background:var(--rchip)}.rib svg{width:24px;height:24px}
@@ -1265,7 +1265,7 @@ mark.hm{color:inherit;border-radius:3px;padding:.06em 0;-webkit-box-decoration-b
 .btn.lsnb{display:flex;align-items:center;justify-content:center;gap:8px;width:auto;min-width:56%;margin:12px auto 0;font-size:15px;padding:9px 24px;min-height:0}.btn.lsnb svg{width:19px;height:19px}
 .lp{position:fixed;inset:0;z-index:20;background:var(--bg);color:var(--ink);overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 .lp[hidden]{display:none}
-.lpin{max-width:520px;margin:0 auto;padding:calc(10px + env(safe-area-inset-top)) 22px calc(28px + env(safe-area-inset-bottom))}
+.lpin{max-width:520px;margin:0 auto;padding:calc(10px + var(--sat,env(safe-area-inset-top))) 22px calc(28px + env(safe-area-inset-bottom))}
 .lptop{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;gap:8px}
 .lpday{text-align:center;min-width:0}.lpday small{display:block;font-size:12px;font-weight:800;color:var(--mute);letter-spacing:.04em;text-transform:uppercase}.lpday b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .lpib{border:0;background:none;color:var(--ink);width:44px;height:44px;border-radius:50%;display:grid;place-items:center;cursor:pointer}.lpib svg{width:26px;height:26px}.lpib:disabled{opacity:.3}
@@ -1319,7 +1319,7 @@ html[data-skin=star] .lpplay,html[data-skin=star] .lpmp{background:linear-gradie
 .hlq.ky{background:rgba(255,212,0,.18);border-color:#e6bd00}.hlq.kg{background:rgba(72,199,116,.15);border-color:#36b56a}.hlq.kb{background:rgba(64,150,255,.14);border-color:#3f8ef0}.hlq.kp{background:rgba(255,105,170,.14);border-color:#f0609f}
 .hlpick{display:flex;gap:12px;margin:0 0 14px}
 /* toast */
-.toast9{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top));z-index:60;transform:translate(-50%,-160%);background:rgba(28,28,30,.92);color:#fff;font:800 14px Nunito,sans-serif;padding:10px 16px;border-radius:99px;display:flex;align-items:center;gap:6px;transition:transform .35s cubic-bezier(.3,1.3,.5,1);pointer-events:none;white-space:nowrap}
+.toast9{position:fixed;left:50%;top:calc(14px + var(--sat,env(safe-area-inset-top)));z-index:60;transform:translate(-50%,-160%);background:rgba(28,28,30,.92);color:#fff;font:800 14px Nunito,sans-serif;padding:10px 16px;border-radius:99px;display:flex;align-items:center;gap:6px;transition:transform .35s cubic-bezier(.3,1.3,.5,1);pointer-events:none;white-space:nowrap}
 .toast9 svg{width:16px;height:16px;color:#5ccf86}.toast9.show{transform:translate(-50%,0)}
 /* ===== library ===== */
 .lcrumb{display:flex;flex-wrap:wrap;align-items:center;gap:4px;font:800 13px Nunito,sans-serif;color:var(--mute);margin-bottom:4px}
@@ -1453,8 +1453,8 @@ html[data-skin=star] .fqsum{border-color:rgba(243,201,105,.3);background:rgba(25
 .rdr.imm .rtop{position:fixed;left:0;right:0;top:0;transform:translateY(-105%);transition:transform .28s ease}
 .rdr.imm.peek .rtop{transform:none}
 .rdr.imm .rpager{transform:translateY(105%);transition:transform .28s ease}
-.rdr.imm .rbody{padding-top:calc(18px + env(safe-area-inset-top))}
-.rdr.imm.pages .rbody,.rdr.imm.pages .rcurl,.rdr.imm.pages .rflapw,.rdr.imm.pages .rflsh,.rdr.imm.pages .rcunder{top:0!important;bottom:0!important}.rdr.imm.pages .rbody,.rdr.imm.pages .rcurl{padding-top:calc(22px + env(safe-area-inset-top))!important;padding-bottom:calc(30px + env(safe-area-inset-bottom) * .6)!important}.rdr.imm.book .rgutter{top:0;bottom:0}
+.rdr.imm .rbody{padding-top:calc(18px + var(--sat,env(safe-area-inset-top)))}
+.rdr.imm.pages .rbody,.rdr.imm.pages .rcurl,.rdr.imm.pages .rflapw,.rdr.imm.pages .rflsh,.rdr.imm.pages .rcunder{top:0!important;bottom:0!important}.rdr.imm.pages .rbody,.rdr.imm.pages .rcurl{padding-top:calc(22px + var(--sat,env(safe-area-inset-top)))!important;padding-bottom:calc(30px + env(safe-area-inset-bottom) * .6)!important}.rdr.imm.book .rgutter{top:0;bottom:0}
 
 .rdr.imm .rexit{display:grid;place-items:center;position:fixed;right:max(6px,env(safe-area-inset-right));bottom:max(4px,calc(env(safe-area-inset-bottom) * .5 - 14px));z-index:5;width:30px;height:30px;border-radius:50%;border:0;background:var(--rbar);color:inherit;opacity:.45;box-shadow:0 1px 6px rgba(0,0,0,.15);cursor:pointer}
 .rdr.imm .rexit:active,.rdr.imm .rexit:hover{opacity:1}.rdr.imm .rexit svg{width:16px;height:16px}
@@ -1535,7 +1535,7 @@ html[data-skin=refined] .note,html[data-skin=refined] .hl,html[data-skin=refined
 /* text over the map stays legible */
 html[data-skin=refined] .phead,html[data-skin=refined] .iban,html[data-skin=refined] .irow .itx,html[data-skin=refined] .iart small,html[data-skin=refined] .iart b,html[data-skin=refined] .iart em,html[data-skin=refined] .lgrp,html[data-skin=refined] .lnote,html[data-skin=refined] .lcrumb{text-shadow:0 0 6px #ead6a8,0 0 2px #ead6a8}
 /* ---- top strip ---- */
-html[data-skin=refined] .top{background:transparent!important;border:0!important;box-shadow:none!important;padding-top:calc(10px + env(safe-area-inset-top))}
+html[data-skin=refined] .top{background:transparent!important;border:0!important;box-shadow:none!important;padding-top:calc(10px + var(--sat,env(safe-area-inset-top)))}
 html[data-skin=refined] .stat{font-family:var(--caps)!important;color:var(--ink2)!important;background:none!important;border:0!important;box-shadow:none!important}
 html[data-skin=refined] .stat b{font-family:var(--serif)!important;color:var(--ox)!important;font-size:21px!important;font-weight:600!important}
 html[data-skin=refined] .stat svg{display:none!important}
@@ -1917,16 +1917,16 @@ html.rail[data-skin=basic] .bnav,html.rail[data-skin=playful] .bnav,html.rail[da
 
 /* rail mode: every menu lives in the right column */
 html.rail .top{display:none!important}
-html.rail .wrap{padding-top:calc(10px + env(safe-area-inset-top))}
+html.rail .wrap{padding-top:calc(10px + var(--sat,env(safe-area-inset-top)))}
 .railst{display:none}
 html.rail .railst{display:flex;position:absolute;left:0;right:0;bottom:calc(16px + env(safe-area-inset-bottom));flex-direction:column;align-items:center;gap:8px;font:800 14px var(--f-sans,Nunito,sans-serif);color:var(--ink)}
 html.rail .railst .rs{display:flex;align-items:center;gap:5px}
 html.rail .railst svg{width:20px;height:20px}
 .rdr.railr .rtop,.rdr.railr .rpager{display:none!important}
 .rdr.railr.pages .rbody,.rdr.railr.pages .rcurl,.rdr.railr.pages .rflapw,.rdr.railr.pages .rflsh,.rdr.railr.pages .rcunder{top:0!important;bottom:0!important}
-.rdr.railr.pages .rbody,.rdr.railr.pages .rcurl{padding-top:calc(24px + env(safe-area-inset-top))!important;padding-bottom:calc(30px + env(safe-area-inset-bottom) * .6)!important}
+.rdr.railr.pages .rbody,.rdr.railr.pages .rcurl{padding-top:calc(24px + var(--sat,env(safe-area-inset-top)))!important;padding-bottom:calc(30px + env(safe-area-inset-bottom) * .6)!important}
 .rdr.railr.book .rgutter{top:0;bottom:0}
-.rdr.railr:not(.pages) .rbody{padding-top:calc(20px + env(safe-area-inset-top))}
+.rdr.railr:not(.pages) .rbody{padding-top:calc(20px + var(--sat,env(safe-area-inset-top)))}
 .rtools .rtsp{flex:0 0 6px}
 .rtools .rtpg{display:flex;flex-direction:column;align-items:center;gap:2px;width:100%}
 .rtools .rtpg .rpb2{display:flex;gap:4px}
@@ -3013,7 +3013,7 @@ function playSig(root,done){
 /* ---------- experimental duo layout (this device only) ---------- */
 function duoOn(){try{return localStorage.getItem("nt30-duo")==="1"}catch(e){return false}}
 function duoStyle(){try{const v=localStorage.getItem("nt30-duostyle");return v==="full"||v==="classic"?v:"auto"}catch(e){return "auto"}}
-function duoInfo(){let pr=document.getElementById("saprobe");if(!pr){pr=document.createElement("i");pr.id="saprobe";pr.style.cssText="position:fixed;top:0;left:0;width:0;height:0;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)";document.body.appendChild(pr)}
+function duoInfo(){let pr=document.getElementById("saprobe");if(!pr){pr=document.createElement("i");pr.id="saprobe";pr.style.cssText="position:fixed;top:0;left:0;width:0;height:0;visibility:hidden;pointer-events:none;padding:var(--sat,env(safe-area-inset-top)) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)";document.body.appendChild(pr)}
  const cs=getComputedStyle(pr),r=parseFloat(cs.paddingRight)||0,t=parseFloat(cs.paddingTop)||0,l=parseFloat(cs.paddingLeft)||0,land=innerWidth>innerHeight,sw=land?Math.max(screen.width,screen.height):Math.min(screen.width,screen.height);
  return{w:innerWidth,h:innerHeight,sw,r,t,l,fills:innerWidth>=sw-12}}
 function duoFullNow(){const v=duoStyle();if(v!=="auto")return v==="full";const d=duoInfo(),k="nt30-dfull-"+Math.min(screen.width,screen.height)+"x"+Math.max(screen.width,screen.height);if(d.fills||d.r>0){try{localStorage.setItem(k,"1")}catch(e){}return true}try{return localStorage.getItem(k)==="1"}catch(e){return false}}
@@ -3026,7 +3026,7 @@ document.documentElement.classList.toggle("duo",duoOn());applyDuoStyle();
 ["gesturestart","gesturechange"].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
 document.addEventListener("touchmove",e=>{if(e.touches&&e.touches.length>1)e.preventDefault()},{passive:false});
 /* ---------- stay up to date ---------- */
-const BUILD="1796531449";
+const BUILD="1796532166";
 async function checkUpdate(){if(location.protocol!=="https:"||BUILD.startsWith("__"))return;try{const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});if(!r.ok)return;const v=String((await r.json()).v||"");
  if(v&&v!==BUILD){let tried="";try{tried=sessionStorage.getItem("nt30-upd")||""}catch(e){}if(tried===v)return;try{sessionStorage.setItem("nt30-upd",v)}catch(e){}save();setTimeout(()=>location.reload(),400)}}catch(e){}}
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")checkUpdate()});setTimeout(checkUpdate,1500);
@@ -3266,6 +3266,15 @@ setTimeout(()=>{if(!cloud()&&!st.owner){const o=$("onb");if(o&&!o.hidden&&!GATE)
  document.addEventListener("visibilitychange",()=>{if(!document.hidden)burst()});
  let scT=0;window.addEventListener("scroll",()=>{if(nav&&nav.style.top){nav.style.removeProperty("top");nav.style.removeProperty("bottom")}clearTimeout(scT);scT=setTimeout(kick,450)},{passive:true});
  setInterval(()=>{if(Date.now()-(window.__lastScroll||0)>1500)kick()},4000);window.addEventListener("scroll",()=>{window.__lastScroll=Date.now()},{passive:true});burst()}
+
+/* ---- top safe area: iOS can keep a stale status-bar inset after rotating or coming back to the app, which leaves a blank band at the top.
+   Measure it ourselves and drop it when the app window already sits below the status bar. ---- */
+{const H=document.documentElement,pr=document.createElement("div");pr.setAttribute("aria-hidden","true");pr.style.cssText="position:fixed;top:0;left:0;width:0;height:0;visibility:hidden;pointer-events:none;padding-top:env(safe-area-inset-top)";H.appendChild(pr);
+ const upd=()=>{const raw=parseFloat(getComputedStyle(pr).paddingTop)||0;const land=innerWidth>innerHeight;const sh=land?Math.min(screen.width,screen.height):Math.max(screen.width,screen.height);const below=sh-innerHeight;
+  let v=raw;if(raw>0&&below>=20&&below>=raw-6)v=0;H.style.setProperty("--sat",Math.round(v)+"px");
+  if((window.scrollY||0)<0)window.scrollTo(window.scrollX,0)};
+ const burst=()=>[0,250,700,1500].forEach(t=>setTimeout(upd,t));
+ addEventListener("resize",burst);addEventListener("orientationchange",burst);addEventListener("pageshow",burst);document.addEventListener("visibilitychange",()=>{if(!document.hidden)burst()});if(window.visualViewport)visualViewport.addEventListener("resize",burst);upd();burst()}
 /* ---- keep the reader and page pinned to the top while the reader is open ---- */
 {const fix=()=>{if(!document.documentElement.classList.contains("rdopen"))return;const a=document.activeElement;if(a&&/input|textarea/i.test(a.tagName))return;const vv=window.visualViewport;if((window.scrollY||0)>0||(vv&&vv.offsetTop>1&&vv.scale<=1.01))window.scrollTo(0,0)};
  window.addEventListener("scroll",fix,{passive:true});if(window.visualViewport){visualViewport.addEventListener("scroll",fix);visualViewport.addEventListener("resize",()=>setTimeout(fix,60))}
